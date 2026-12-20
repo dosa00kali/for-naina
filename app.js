@@ -1,5 +1,5 @@
 /* ============================================================================
-   For Naina / Meet — Main Application Logic
+   For Naina / Meet — Main Application Logic (8 Letters)
    Sends replies via whichever channels are set in config.js:
    - ntfy.sh (instant phone notification + live reply.html feed)
    - Formspree (permanent email backup)
@@ -275,7 +275,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     4. The Six Letters Data
+     4. The Eight Letters Data
      ------------------------------------------------------------------------ */
   const LETTERS = [
     {
@@ -284,7 +284,7 @@
       label: 'Keeping you safe',
       bg: '#F3D6D9',
       doodle: `
-        <svg class="w-12 h-12" viewBox="0 0 64 64" fill="none">
+        <svg class="w-11 h-11" viewBox="0 0 64 64" fill="none">
           <path d="M24 44s-12-7.8-12-16a6.8 6.8 0 0 1 12-4.4A6.8 6.8 0 0 1 36 28c0 8.2-12 16-12 16z" stroke="#6B1D2F" stroke-width="1.8" stroke-linejoin="round" fill="rgba(255,255,255,0.45)"/>
           <path d="M43 34s-8-5.2-8-10.6a4.5 4.5 0 0 1 8-2.9 4.5 4.5 0 0 1 8 2.9C51 28.8 43 34 43 34z" stroke="#C59B5F" stroke-width="1.6" stroke-linejoin="round"/>
           <path d="M16 14l1.2 3.2L20.4 18l-3.2 1.2L16 22.4l-1.2-3.2L11.6 18l3.2-1.2z" fill="#C59B5F"/>
@@ -304,7 +304,7 @@
       label: 'Shared earphones',
       bg: '#E5DCF2',
       doodle: `
-        <svg class="w-12 h-12" viewBox="0 0 64 64" fill="none">
+        <svg class="w-11 h-11" viewBox="0 0 64 64" fill="none">
           <circle cx="20" cy="30" r="6" stroke="#6B1D2F" stroke-width="1.8" fill="rgba(255,255,255,0.45)"/>
           <circle cx="44" cy="30" r="6" stroke="#6B1D2F" stroke-width="1.8" fill="rgba(255,255,255,0.45)"/>
           <path d="M20 36c0 9 7 14 12 14s12-5 12-14" stroke="#6B1D2F" stroke-width="1.6" stroke-linecap="round"/>
@@ -326,7 +326,7 @@
       label: 'The 90s little things',
       bg: '#DCE8DF',
       doodle: `
-        <svg class="w-12 h-12" viewBox="0 0 64 64" fill="none">
+        <svg class="w-11 h-11" viewBox="0 0 64 64" fill="none">
           <rect x="17" y="27" width="24" height="20" rx="5" stroke="#6B1D2F" stroke-width="1.8" fill="rgba(255,255,255,0.5)"/>
           <path d="M41 31h4a4 4 0 0 1 0 8h-4" stroke="#6B1D2F" stroke-width="1.8" stroke-linecap="round"/>
           <path d="M14 50h30" stroke="#6B1D2F" stroke-width="1.8" stroke-linecap="round"/>
@@ -347,7 +347,7 @@
       label: 'Every quiet promise',
       bg: '#F5E8C8',
       doodle: `
-        <svg class="w-12 h-12" viewBox="0 0 64 64" fill="none">
+        <svg class="w-11 h-11" viewBox="0 0 64 64" fill="none">
           <path d="M36 14a12 12 0 1 0 10 18 9.5 9.5 0 0 1-10-18z" stroke="#6B1D2F" stroke-width="1.7" fill="rgba(255,255,255,0.45)"/>
           <path d="M12 43c6-2 13-2 20 2 7-4 14-4 20-2v7c-6-2-13-2-20 2-7-4-14-4-20-2v-7z" stroke="#C59B5F" stroke-width="1.7" stroke-linejoin="round" fill="rgba(255,255,255,0.45)"/>
           <circle cx="20" cy="20" r="1.5" fill="#C59B5F"/>
@@ -364,17 +364,62 @@
     {
       id: 5,
       roman: 'V',
+      label: 'Your calm pause',
+      bg: '#F8DFCF',
+      doodle: `
+        <svg class="w-11 h-11" viewBox="0 0 64 64" fill="none">
+          <path d="M32 50V30" stroke="#6B1D2F" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M32 42c-6 0-10-4-10-9 5 0 10 3 10 9z" stroke="#6B1D2F" stroke-width="1.5" stroke-linejoin="round" fill="rgba(255,255,255,0.42)"/>
+          <path d="M32 40c6 0 10-4 10-9-5 0-10 3-10 9z" stroke="#6B1D2F" stroke-width="1.5" stroke-linejoin="round" fill="rgba(255,255,255,0.42)"/>
+          <path d="M23 23c0-6 4-10 9-10s9 4 9 10c0 5-4 8-9 8s-9-3-9-8z" stroke="#6B1D2F" stroke-width="1.8" fill="rgba(255,255,255,0.5)"/>
+          <path d="M27 17c2.5 3.5 7.5 3.5 10 0" stroke="#C59B5F" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M47 16l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z" fill="#C59B5F"/>
+        </svg>
+      `,
+      title: 'Your calm pause on hard days',
+      subtitle: 'Letter V · For when you are tired',
+      body: `
+        <p>Especially with exams around the corner, I know how loud and exhausting days can get. Whenever you want to vent about a terrible paper, a slow morning, or something that annoyed you for no reason — I want to be your calm corner where you don't have to filter a thing.</p>
+        <p>I won't rush to hand out advice when you just want someone to sit with you and listen. I'll cheer for you like you already aced it, bring your favourite comfort snack when your brain feels fried, and remind you to drink water without turning it into a lecture.</p>
+        <p>Even on the quiet, low-energy days when you don't feel like dressing up or saying much, you'll still be my favourite person to sit next to.</p>
+      `,
+    },
+    {
+      id: 6,
+      roman: 'VI',
+      label: 'Unplanned memories',
+      bg: '#D7E8E6',
+      doodle: `
+        <svg class="w-11 h-11" viewBox="0 0 64 64" fill="none">
+          <rect x="13" y="21" width="38" height="27" rx="5" stroke="#6B1D2F" stroke-width="1.8" fill="rgba(255,255,255,0.5)"/>
+          <path d="M24 21l2.5-5h11l2.5 5" stroke="#6B1D2F" stroke-width="1.7" stroke-linejoin="round" fill="rgba(255,255,255,0.4)"/>
+          <circle cx="32" cy="34.5" r="7.5" stroke="#6B1D2F" stroke-width="1.7" fill="rgba(255,255,255,0.45)"/>
+          <path d="M32 37.8s-3.3-2.1-3.3-4a1.9 1.9 0 0 1 3.3-1.2 1.9 1.9 0 0 1 3.3 1.2c0 1.9-3.3 4-3.3 4z" fill="#C59B5F"/>
+          <circle cx="44" cy="27.5" r="1.8" fill="#C59B5F"/>
+        </svg>
+      `,
+      title: 'Keeping the small moments',
+      subtitle: 'Letter VI · Little snapshots of us',
+      body: `
+        <p>I want to be the one who quietly takes candid photos of you laughing mid-sentence — or pointing at a ridiculous sunset — without making you pose for twenty minutes until the moment feels stiff.</p>
+        <p>I picture us collecting tiny, slightly blurry memories: ticket stubs tucked into books, half-drunk cold coffees, late evening skies that turn pink for five minutes, and inside jokes that make zero sense to anyone else.</p>
+        <p>Long after the season changes, I'd love for us to look back at those ordinary snapshots and remember exactly how warm and unhurried it felt.</p>
+      `,
+    },
+    {
+      id: 7,
+      roman: 'VII',
       label: 'Hints about the place',
       bg: '#D8E5F0',
       doodle: `
-        <svg class="w-12 h-12" viewBox="0 0 64 64" fill="none">
+        <svg class="w-11 h-11" viewBox="0 0 64 64" fill="none">
           <circle cx="22" cy="28" r="6" stroke="#6B1D2F" stroke-width="1.8" fill="rgba(255,255,255,0.45)"/>
           <path d="M28 28h18l-2 4m-5-4l-1 4" stroke="#6B1D2F" stroke-width="1.8" stroke-linecap="round"/>
           <path d="M16 44l30-10-12 18-6-8-12 0z" stroke="#C59B5F" stroke-width="1.5" stroke-linejoin="round" fill="rgba(255,255,255,0.35)"/>
         </svg>
       `,
       title: 'A Few Secrets About the Place',
-      subtitle: 'Letter V · Tap each card to reveal a hint',
+      subtitle: 'Letter VII · Tap each card to reveal a hint',
       isHints: true,
       hints: [
         { num: 'Hint 01', text: "You're going to love it the very second you see it — trust me on this one." },
@@ -384,13 +429,13 @@
       ],
     },
     {
-      id: 6,
-      roman: 'VI',
+      id: 8,
+      roman: 'VIII',
       label: 'Open me last',
       bg: '#E8C6CC',
       isFinal: true,
       doodle: `
-        <svg class="w-12 h-12" viewBox="0 0 64 64" fill="none">
+        <svg class="w-11 h-11" viewBox="0 0 64 64" fill="none">
           <circle cx="24" cy="24" r="5" stroke="#6B1D2F" stroke-width="1.6" fill="rgba(255,255,255,0.5)"/>
           <path d="M24 29v12M24 34l-5-3M24 36l5-3" stroke="#6B1D2F" stroke-width="1.5" stroke-linecap="round"/>
           <path d="M36 42l14-14c2.5 4.5 1 11-4 14s-7.5 1.5-10 0z" stroke="#C59B5F" stroke-width="1.6" fill="rgba(255,243,210,0.65)"/>
@@ -398,7 +443,7 @@
         </svg>
       `,
       title: 'The Last Letter',
-      subtitle: 'Letter VI · My first time asking',
+      subtitle: 'Letter VIII · My first time asking',
     },
   ];
 
@@ -410,17 +455,17 @@
      ------------------------------------------------------------------------ */
   function renderEnvelopes() {
     const grid = document.getElementById('envelopesGrid');
-    const firstFiveRead = [1, 2, 3, 4, 5].every(id => openedIds.has(id));
+    const firstSevenRead = [1, 2, 3, 4, 5, 6, 7].every(id => openedIds.has(id));
 
     grid.innerHTML = LETTERS.map(l => {
       const isOpened = openedIds.has(l.id);
       const isFinal = Boolean(l.isFinal);
       const ribbonText = isFinal
-        ? (firstFiveRead ? 'Ready for you' : 'Save me for last')
+        ? (firstSevenRead ? 'Ready for you' : 'Save me for last')
         : (isOpened ? 'Opened' : null);
 
       return `
-        <div class="envelope-card ${isFinal && firstFiveRead ? 'letter-06-ready' : ''}"
+        <div class="envelope-card min-h-[224px] ${isFinal && firstSevenRead ? 'letter-06-ready' : ''}"
              style="background-color: ${l.bg};"
              onclick="window.__openLetter(${l.id})"
              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.__openLetter(${l.id});}"
@@ -431,14 +476,14 @@
           <div class="absolute inset-3.5 rounded-lg border border-gold/25 pointer-events-none"></div>
           <div class="env-flap-shape absolute inset-0 pointer-events-none"></div>
 
-          <div class="absolute top-4 right-4 w-9 h-9 rounded-full border border-dashed border-wine/35 flex flex-col items-center justify-center text-[7px] font-sans uppercase tracking-wider text-wine/70 rotate-6 bg-white/30">
+          <div class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full border border-dashed border-wine/35 flex flex-col items-center justify-center text-[7px] font-sans uppercase tracking-wider text-wine/70 rotate-6 bg-white/30">
             <span>${l.roman}</span>
             <span class="text-[6px] opacity-75">90s</span>
           </div>
 
           ${ribbonText ? `
-            <div class="absolute top-4 left-4 px-2.5 py-1 rounded-full text-[9.5px] uppercase tracking-[0.14em] font-semibold ${
-              isFinal && firstFiveRead
+            <div class="absolute top-4 left-3.5 px-2.5 py-1 rounded-full text-[9px] uppercase tracking-[0.12em] font-semibold ${
+              isFinal && firstSevenRead
                 ? 'bg-wine text-parchment shadow-sm'
                 : isFinal
                   ? 'bg-white/75 text-wine border border-wine/20'
@@ -448,16 +493,16 @@
             </div>
           ` : ''}
 
-          <div class="relative z-10 h-full flex flex-col items-center justify-center px-5 pt-5 text-center">
+          <div class="relative z-10 h-full flex flex-col items-center justify-center px-4 pt-6 pb-3 text-center">
             <p class="font-hand text-lg text-ink/85 leading-none mb-1.5">for naina / meet</p>
-            <div class="my-1.5 opacity-95">${l.doodle}</div>
+            <div class="my-1 opacity-95">${l.doodle}</div>
             <div class="wax-seal ${isFinal ? 'gold-ring' : ''} my-1">
               <svg class="w-4 h-4 text-parchment" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
               </svg>
             </div>
             <p class="font-hand text-sm text-inkLight/90 leading-none mt-1">from masala dosa / aryan</p>
-            <p class="text-[10px] uppercase tracking-[0.16em] text-wine/85 font-medium mt-2">${l.roman}. ${l.label}</p>
+            <p class="text-[10px] uppercase tracking-[0.14em] text-wine/85 font-medium mt-2">${l.roman}. ${l.label}</p>
           </div>
         </div>
       `;
@@ -473,9 +518,9 @@
     `).join('');
 
     document.getElementById('progressCaption').textContent =
-      openedIds.size === 6
-        ? 'All 6 letters unfolded — thank you for reading every word.'
-        : `${openedIds.size} of 6 letters unfolded`;
+      openedIds.size === LETTERS.length
+        ? 'All 8 letters unfolded — thank you for reading every word.'
+        : `${openedIds.size} of ${LETTERS.length} letters unfolded`;
   }
 
   /* ------------------------------------------------------------------------
@@ -613,7 +658,7 @@
   let selectedDressCode = 'Classic Black & Wine';
 
   window.__chooseAnswer = function (choice) {
-    openedIds.add(6);
+    openedIds.add(8);
     renderEnvelopes();
     closeLetterModal();
 
