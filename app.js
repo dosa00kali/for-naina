@@ -1,5 +1,5 @@
 /* ============================================================================
-   For Naina / Noor — Main Application Logic
+   For Naina / Meet — Main Application Logic
    Sends replies via whichever channels are set in config.js:
    - ntfy.sh (instant phone notification + live reply.html feed)
    - Formspree (permanent email backup)
@@ -82,7 +82,6 @@
     const title = payload.choice === 'yes'
       ? 'SHE SAID YES! (For Naina)'
       : 'Soft Reply from Naina';
-    // Plain-text body with query params avoids CORS preflight issues on mobile browsers
     const url = `https://ntfy.sh/${encodeURIComponent(topic)}?title=${encodeURIComponent(title)}&priority=4&tags=envelope_with_arrow`;
     const res = await fetch(url, {
       method: 'POST',
@@ -450,7 +449,7 @@
           ` : ''}
 
           <div class="relative z-10 h-full flex flex-col items-center justify-center px-5 pt-5 text-center">
-            <p class="font-hand text-lg text-ink/85 leading-none mb-1.5">for naina / noor</p>
+            <p class="font-hand text-lg text-ink/85 leading-none mb-1.5">for naina / meet</p>
             <div class="my-1.5 opacity-95">${l.doodle}</div>
             <div class="wax-seal ${isFinal ? 'gold-ring' : ''} my-1">
               <svg class="w-4 h-4 text-parchment" viewBox="0 0 24 24" fill="currentColor">
@@ -534,7 +533,7 @@
         </div>
 
         <p class="font-serif text-lg sm:text-xl text-ink/90 leading-relaxed text-center fold-crease">
-          “Hinge gave me Noor, Instagram gave me Naina — so I figured the least I could do was skip the usual DM and ask you properly, in folded paper and ink, like the 90s meant it.”
+          “Hinge gave me Meet, Instagram gave me Naina — so I figured the least I could do was skip the usual DM and ask you properly, in folded paper and ink, like the 90s meant it.”
         </p>
 
         <div class="my-6 px-4 py-5 rounded-2xl bg-blush/35 border border-gold/30 text-center">
@@ -817,7 +816,7 @@
       <div class="ticket-card rounded-3xl p-7 sm:p-10 text-center">
         <p class="text-[10px] uppercase tracking-[0.28em] text-gold font-semibold">Official Boarding Pass · Bookplate</p>
         <h3 class="font-serif italic text-3xl sm:text-4xl text-wine mt-1.5 mb-1">Our First Date Keepsake</h3>
-        <p class="font-hand text-2xl text-inkLight mb-6">For Naina / Noor · From Aryan / Masala Dosa</p>
+        <p class="font-hand text-2xl text-inkLight mb-6">For Naina / Meet · From Aryan / Masala Dosa</p>
 
         <div class="ticket-divider pt-6 space-y-4 text-left max-w-md mx-auto">
           <div class="flex justify-between gap-4 border-b border-gold/20 pb-2.5">
@@ -854,7 +853,7 @@
     });
 
     document.getElementById('copyTicketBtn').addEventListener('click', () => {
-      const text = `Our First Date Keepsake\nFor: Naina / Noor · From: Aryan / Masala Dosa\nMeeting Spot: ${p.metroStation}\nDate: ${formattedDate} at ${p.time}\nDress Code: ${dressDisplay}\nDestination: Secret Surprise (Trust me)`;
+      const text = `Our First Date Keepsake\nFor: Naina / Meet · From: Aryan / Masala Dosa\nMeeting Spot: ${p.metroStation}\nDate: ${formattedDate} at ${p.time}\nDress Code: ${dressDisplay}\nDestination: Secret Surprise (Trust me)`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(
           () => showToast('Keepsake details copied!', '📋'),
@@ -893,7 +892,7 @@
 
     ctx.fillStyle = '#5C4348';
     ctx.font = '32px Georgia, serif';
-    ctx.fillText('For Naina / Noor  ·  From Aryan / Masala Dosa', c.width / 2, 325);
+    ctx.fillText('For Naina / Meet  ·  From Aryan / Masala Dosa', c.width / 2, 325);
 
     ctx.strokeStyle = 'rgba(107,29,47,0.22)';
     ctx.setLineDash([12, 10]);
