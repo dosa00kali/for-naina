@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>For Naina / Noor — From Masala Dosa</title>
+  <meta name="description" content="A few folded letters, a quiet risk, and a 90s kind of ask." />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cormorant Garamond, Caveat, Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            parchment: '#FAF3EB',
+            blush: '#F4E1E1',
+            wine: '#6B1D2F',
+            roseMuted: '#C2767E',
+            gold: '#C59B5F',
+            ink: '#2E1F22',
+            inkLight: '#5C4348',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            hand: ['"Caveat"', 'cursive'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="antialiased selection:bg-wine/15 selection:text-wine">
+
+  <div class="paper-grain"></div>
+  <canvas id="ambientCanvas"></canvas>
+  <canvas id="burstCanvas"></canvas>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[200] pointer-events-none opacity-0 translate-y-3 transition-all duration-300 max-w-[92vw]">
+    <div id="toastInner" class="px-5 py-3 rounded-full bg-ink text-parchment text-xs sm:text-sm font-medium shadow-xl border border-gold/30 flex items-center gap-2 whitespace-nowrap"></div>
+  </div>
+
+  <!-- Floating Minimalist Music Pill (Top Right) -->
+  <div id="musicPillWrap" class="fixed top-4 right-4 z-50 flex flex-col items-end gap-2">
+    <div class="flex items-center gap-1.5 bg-white/85 backdrop-blur-md border border-gold/35 shadow-lg shadow-wine/10 rounded-full px-3 py-2 transition-all">
+      <button id="musicToggleBtn" type="button" aria-label="Toggle music" class="flex items-center gap-2 text-wine hover:opacity-80 transition">
+        <div id="eqBars" class="flex items-end gap-[2.5px] h-3.5 px-0.5">
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+        </div>
+        <span id="musicTrackLabel" class="font-sans text-[11px] font-medium tracking-wide text-ink">Play music</span>
+      </button>
+      <div class="w-px h-3.5 bg-gold/30 mx-0.5"></div>
+      <button id="moodMenuBtn" type="button" aria-label="Change music mood" class="text-[11px] text-inkLight hover:text-wine px-1 transition" title="Change sound mood">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+        </svg>
+      </button>
+    </div>
+
+    <div id="moodDropdown" class="hidden bg-white/95 backdrop-blur-md border border-gold/35 rounded-2xl shadow-xl shadow-wine/15 p-1.5 min-w-[180px]">
+      <button id="customSongOption" type="button" data-mood="custom" class="hidden mood-opt w-full text-left px-3 py-2 rounded-xl text-xs font-medium flex items-center justify-between hover:bg-blush/50 transition text-wine">
+        <span>Our Song</span><span class="text-[10px] opacity-60">MP3</span>
+      </button>
+      <button type="button" data-mood="piano" class="mood-opt w-full text-left px-3 py-2 rounded-xl text-xs font-medium flex items-center justify-between hover:bg-blush/50 transition text-wine">
+        <span>Midnight Piano</span><span class="text-[10px] opacity-60">Ballad</span>
+      </button>
+      <button type="button" data-mood="musicbox" class="mood-opt w-full text-left px-3 py-2 rounded-xl text-xs font-medium flex items-center justify-between hover:bg-blush/50 transition text-ink">
+        <span>Music Box</span><span class="text-[10px] opacity-60">Waltz</span>
+      </button>
+      <button type="button" data-mood="balcony" class="mood-opt w-full text-left px-3 py-2 rounded-xl text-xs font-medium flex items-center justify-between hover:bg-blush/50 transition text-ink">
+        <span>Quiet Balcony</span><span class="text-[10px] opacity-60">Ambient</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Welcoming Intro Overlay -->
+  <div id="introOverlay" class="fixed inset-0 z-[100] flex items-center justify-center p-5 bg-[#FAF3EB]/95 backdrop-blur-md transition-opacity duration-700">
+    <div class="relative max-w-md w-full text-center px-7 py-10 rounded-3xl border border-gold/35 bg-white/70 shadow-2xl shadow-wine/10">
+      <svg class="w-10 h-10 mx-auto mb-4 text-wine/80" viewBox="0 0 48 48" fill="none">
+        <path d="M24 41C24 41 9 31.2 9 19.5C9 14.3 13 10.5 17.8 10.5C20.8 10.5 23 12.1 24 14.3C25 12.1 27.2 10.5 30.2 10.5C35 10.5 39 14.3 39 19.5C39 31.2 24 41 24 41Z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="24" cy="7" r="1.5" fill="#C59B5F"/>
+      </svg>
+
+      <p class="text-[11px] uppercase tracking-[0.26em] text-gold font-medium mb-2">A quiet letter collection</p>
+      <h1 class="font-serif italic text-4xl sm:text-5xl text-wine mb-1.5">For Naina / Noor</h1>
+      <p class="font-hand text-2xl text-inkLight mb-6">from masala dosa / aryan</p>
+
+      <p class="text-xs sm:text-sm text-inkLight/90 leading-relaxed mb-8 max-w-xs mx-auto">
+        Best experienced slowly, maybe with earphones in (and phone off silent), and zero rush.
+      </p>
+
+      <div class="flex flex-col gap-3">
+        <button id="enterWithMusicBtn" type="button" class="w-full py-3.5 px-6 rounded-full bg-wine text-parchment font-medium text-sm tracking-wide shadow-lg shadow-wine/25 hover:bg-[#581626] active:scale-[0.98] transition flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/>
+          </svg>
+          <span>Open with music</span>
+        </button>
+        <button id="enterQuietlyBtn" type="button" class="w-full py-2.5 px-6 rounded-full border border-wine/25 text-inkLight text-xs font-medium hover:bg-blush/40 hover:text-wine transition">
+          Enter quietly
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Romantic View -->
+  <main id="romanticApp" class="relative z-10">
+
+    <!-- 1. Opening Hero Scene -->
+    <section class="relative min-h-[96vh] flex flex-col items-center justify-center text-center px-5 py-20 overflow-hidden">
+      <div class="candle-orb absolute top-16 left-[12%] w-64 h-64 rounded-full bg-[#F4E1E1]/65 blur-3xl pointer-events-none"></div>
+      <div class="candle-orb absolute bottom-20 right-[10%] w-72 h-72 rounded-full bg-[#C59B5F]/18 blur-3xl pointer-events-none" style="animation-delay: 2.2s;"></div>
+
+      <div class="relative z-10 max-w-2xl mx-auto">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/65 border border-gold/30 text-[11px] uppercase tracking-[0.22em] text-inkLight mb-7 shadow-sm">
+          <span class="w-1.5 h-1.5 rounded-full bg-wine/75"></span>
+          <span>Chapter One · Folded in Ink</span>
+        </div>
+
+        <h1 class="font-serif italic font-medium text-5xl sm:text-6xl md:text-7xl text-wine tracking-tight leading-[1.06] mb-3">
+          For Naina / Noor
+        </h1>
+        <p class="font-hand text-3xl sm:text-4xl text-inkLight/90 mb-9">
+          from masala dosa / aryan
+        </p>
+
+        <div class="flex items-center justify-center gap-3 mb-8 opacity-75">
+          <span class="w-14 h-px bg-gradient-to-r from-transparent to-gold"></span>
+          <svg class="w-4 h-4 text-wine" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+          <span class="w-14 h-px bg-gradient-to-l from-transparent to-gold"></span>
+        </div>
+
+        <p class="font-serif text-xl sm:text-2xl text-ink/90 leading-relaxed max-w-xl mx-auto mb-11 italic">
+          "I'm not rushing, and I'm not trying too hard — I just wanted to take one honest risk before this year ends, my birthday goes by as just another ordinary day, and a brand-new year begins. So instead of a plain text, I folded a few letters for you."
+        </p>
+
+        <button id="scrollToLettersBtn" type="button" class="group inline-flex items-center gap-3 px-8 py-4 rounded-full bg-wine text-parchment font-medium text-sm tracking-wide shadow-xl shadow-wine/25 hover:bg-[#581626] active:scale-[0.98] transition-all">
+          <span>Open the Letters</span>
+          <svg class="w-4 h-4 transition-transform group-hover:translate-y-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+          </svg>
+        </button>
+
+        <p class="mt-6 text-[11px] tracking-[0.16em] uppercase text-inkLight/60">
+          6 handwritten envelopes · read at your own pace
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. The Six Letters Grid -->
+    <section id="lettersSection" class="relative px-5 sm:px-8 pt-10 pb-24 max-w-5xl mx-auto">
+      <div class="text-center mb-12">
+        <p class="text-[11px] uppercase tracking-[0.26em] text-gold font-medium mb-2">Six Sealed Envelopes</p>
+        <h2 class="font-serif italic text-3xl sm:text-5xl text-wine mb-3">Take your time opening them</h2>
+        <p class="text-sm text-inkLight max-w-md mx-auto">
+          Tap any envelope to break the wax seal and unfold the page. Save the last one for when you've read the first five.
+        </p>
+      </div>
+
+      <div id="envelopesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7"></div>
+
+      <div class="mt-12 flex flex-col items-center gap-3">
+        <div id="progressDots" class="flex items-center gap-3"></div>
+        <p id="progressCaption" class="text-xs text-inkLight/80 font-serif italic text-base">
+          0 of 6 letters unfolded
+        </p>
+      </div>
+    </section>
+
+    <!-- 3. Post-Response Section -->
+    <section id="responseSection" class="hidden relative px-5 sm:px-8 pb-24 max-w-2xl mx-auto">
+      <div id="responseMount"></div>
+    </section>
+
+    <footer class="relative z-10 text-center pb-12 pt-6 px-5">
+      <div class="w-16 h-px bg-gold/40 mx-auto mb-5"></div>
+      <p class="font-hand text-2xl text-inkLight/80">made quietly, with real ink in spirit</p>
+      <p class="text-[11px] tracking-[0.18em] uppercase text-inkLight/50 mt-1">
+        for naina / noor · from masala dosa / aryan
+      </p>
+    </footer>
+  </main>
+
+  <!-- 3D Folded Letter Modal Overlay -->
+  <div id="letterModal" class="hidden fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-6 bg-[#1e1114]/70 backdrop-blur-md">
+    <div class="modal-stage w-full flex flex-col items-center justify-center">
+      <div id="modalEnvIntro" class="modal-env-intro flex items-center justify-center">
+        <div class="modal-env-flap"></div>
+        <div class="wax-seal gold-ring relative z-10">
+          <svg class="w-5 h-5 text-parchment" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </div>
+      </div>
+
+      <div id="stationerySheet" class="stationery-sheet hidden w-full max-w-[600px] p-6 sm:p-9">
+        <button id="closeLetterIconBtn" type="button" aria-label="Close letter" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-blush/60 hover:bg-blush text-wine flex items-center justify-center transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+
+        <div id="letterContentMount"></div>
+
+        <div class="mt-8 pt-4 border-t border-gold/25 flex items-center justify-between gap-3">
+          <span class="font-hand text-xl text-inkLight/80">— masala dosa / aryan</span>
+          <button id="foldKeepBtn" type="button" class="px-5 py-2.5 rounded-full bg-wine/10 hover:bg-wine text-wine hover:text-parchment border border-wine/25 text-xs font-medium tracking-wide transition">
+            Fold &amp; keep
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Canvas for Keepsake Ticket PNG Download -->
+  <canvas id="keepsakeExportCanvas" class="hidden" width="1080" height="1350"></canvas>
+
+  <script src="./config.js"></script>
+  <script src="./audio.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

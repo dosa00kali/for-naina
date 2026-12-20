@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Aryan's Response Inbox</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            wine: '#6B1D2F',
+            gold: '#C59B5F',
+            parchment: '#FAF3EB',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-[#181214] text-parchment font-sans antialiased">
+
+  <!-- Casual Lock Screen (controlled by REPLY_PAGE_PASSCODE in config.js) -->
+  <div id="lockScreen" class="hidden fixed inset-0 z-50 flex items-center justify-center p-5 bg-[#181214]">
+    <div class="max-w-sm w-full rounded-3xl bg-white/5 border border-white/10 p-7 text-center">
+      <p class="text-[11px] uppercase tracking-[0.24em] text-gold font-medium mb-2">Private Room</p>
+      <h1 class="font-serif italic text-3xl text-parchment mb-5">Enter Passcode</h1>
+      <form id="unlockForm" class="space-y-3">
+        <input id="passInput" type="password" placeholder="Passcode..." class="w-full px-4 py-3 rounded-xl bg-black/35 border border-white/15 text-sm text-white text-center focus:outline-none focus:border-gold" />
+        <p id="passError" class="text-xs text-rose-300 hidden">Wrong passcode. Try again.</p>
+        <button type="submit" class="w-full py-3 rounded-full bg-wine hover:bg-[#812339] text-sm font-medium transition">
+          Unlock Inbox
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Inbox View -->
+  <main id="inboxApp" class="max-w-3xl mx-auto px-5 py-8 sm:py-12">
+    <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-white/10">
+      <div>
+        <p class="text-[11px] uppercase tracking-[0.24em] text-gold font-medium">Private Notification Room</p>
+        <h1 class="font-serif italic text-3xl sm:text-4xl text-parchment mt-1">Aryan's Response Inbox</h1>
+      </div>
+      <a href="./index.html" class="px-4 py-2 rounded-full border border-white/20 text-xs text-white/80 hover:bg-white/10 transition">
+        ← Open Romantic Page
+      </a>
+    </div>
+
+    <!-- Status KPIs -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6">
+      <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+        <p class="text-[11px] uppercase tracking-wider text-white/50">Total Responses</p>
+        <p id="ownerCount" class="font-serif text-3xl text-gold mt-1">0</p>
+      </div>
+      <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+        <p class="text-[11px] uppercase tracking-wider text-white/50">Active Feed</p>
+        <p id="ownerLiveStatus" class="text-xs sm:text-sm text-amber-300 mt-2 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span> Checking config...
+        </p>
+      </div>
+      <div class="p-4 rounded-2xl bg-white/5 border border-white/10 flex flex-col justify-between gap-2">
+        <button id="refreshBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-wine hover:bg-[#812339] text-xs font-medium transition">
+          Refresh Now
+        </button>
+        <button id="enableNotifBtn" type="button" class="w-full py-1.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 text-[11px] text-white/85 transition">
+          Enable Browser Alerts
+        </button>
+      </div>
+    </div>
+
+    <!-- Config Checklist Banner -->
+    <div id="configNote" class="mt-5 p-4 rounded-2xl bg-white/5 border border-white/10 text-xs text-white/65 leading-relaxed flex flex-wrap items-center justify-between gap-3">
+      <div id="configNoteText">Loading setup status...</div>
+      <div class="flex gap-2">
+        <button id="testChimeBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-[11px] text-white/85 transition">Test Chime</button>
+        <button id="clearLocalBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-rose-500/20 text-[11px] text-rose-200 transition">Clear Local Tests</button>
+      </div>
+    </div>
+
+    <!-- Responses Feed -->
+    <div id="responsesList" class="mt-7 space-y-4">
+      <div class="text-center py-12 rounded-2xl border border-dashed border-white/15 text-white/45 text-sm font-serif italic">
+        Waiting quietly for Naina's response...
+      </div>
+    </div>
+  </main>
+
+  <script src="./config.js"></script>
+  <script src="./audio.js"></script>
+  <script>
+    (function () {
+      const CFG = window.SITE_CONFIG || {};
+      const audio = window.romanticAudio;
+      const LOCAL_KEY = 'for_naina_local_replies';
+      let lastCount = 0;
+      let pollTimer = null;
+
+      function escapeHTML(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function setStatus(label, ok) {
+        const el = document.getElementById('ownerLiveStatus');
+        el.className = `text-xs sm:text-sm mt-2 flex items-center gap-2 ${ok ? 'text-emerald-300' : 'text-amber-300'}`;
+        el.innerHTML = `<span class="w-2 h-2 rounded-full ${ok ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}"></span> ${escapeHTML(label)}`;
+      }
+
+      function notifyNew(item) {
+        audio.playOwnerChime();
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification('New response from Naina!', {
+            body: item.choice === 'yes' ? "SHE SAID YES! Check Aryan's inbox." : "She sent a soft reply.",
+          });
+        }
+      }
+
+      function parseNtfyMessage(msg) {
+        const text = String(msg.message || '');
+        const lines = text.split('\n');
+        const map = {};
+        lines.forEach(line => {
+          const idx = line.indexOf(':');
+          if (idx > 0) {
+            const k = line.slice(0, idx).trim().toLowerCase();
+            const v = line.slice(idx + 1).trim();
+            map[k] = v;
+          }
+        });
+        const isYes = (map['choice'] || '').toUpperCase().includes('YES') || text.toUpperCase().includes('YES');
+        return {
+          id: msg.id,
+          source: 'ntfy.sh (live)',
+          createdAt: msg.time ? new Date(msg.time * 1000).toISOString() : new Date().toISOString(),
+          choice: isYes ? 'yes' : 'talk_more',
+          metroStation: map['meeting spot'] || '',
+          date: map['date'] || '',
+          time: map['time'] || '',
+          dressCode: map['dress code'] || '',
+          songRequest: map['song / note'] || '',
+          note: map['note'] || (!isYes ? text : ''),
+        };
+      }
+
+      function getLocalItems() {
+        try {
+          return JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]');
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function renderFeed(items) {
+        // Deduplicate loosely by createdAt + choice + metroStation
+        const seen = new Set();
+        const unique = items.filter(it => {
+          const key = `${(it.createdAt || '').slice(0, 16)}|${it.choice}|${it.metroStation || it.note || ''}`;
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+
+        unique.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+
+        if (lastCount > 0 && unique.length > lastCount) {
+          notifyNew(unique[0]);
+        }
+        lastCount = unique.length;
+
+        document.getElementById('ownerCount').textContent = unique.length;
+        const list = document.getElementById('responsesList');
+
+        if (unique.length === 0) {
+          list.innerHTML = `
+            <div class="text-center py-12 rounded-2xl border border-dashed border-white/15 text-white/45 text-sm font-serif italic">
+              Waiting quietly for Naina's response...
+            </div>`;
+          return;
+        }
+
+        list.innerHTML = unique.map(it => {
+          const ts = it.createdAt ? new Date(it.createdAt).toLocaleString('en-IN') : 'Just now';
+          const isYes = it.choice === 'yes';
+          const badge = it.source === 'local_preview' ? 'Local test' : (it.source || 'Cloud');
+          return `
+            <div class="p-5 rounded-2xl bg-white/5 border ${isYes ? 'border-gold/50' : 'border-white/15'}">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                  <span class="px-3 py-1 rounded-full text-[11px] font-semibold tracking-wider uppercase ${
+                    isYes ? 'bg-gold/25 text-gold' : 'bg-white/10 text-white/80'
+                  }">
+                    ${isYes ? 'SHE SAID YES!' : "Let's talk more..."}
+                  </span>
+                  <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/10 text-white/55">${escapeHTML(badge)}</span>
+                </div>
+                <span class="text-[11px] text-white/45">${escapeHTML(ts)}</span>
+              </div>
+              ${isYes ? `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-white/90">
+                  <div><span class="text-white/45 text-xs block">Meeting Spot</span>${escapeHTML(it.metroStation || '-')}</div>
+                  <div><span class="text-white/45 text-xs block">Date &amp; Time</span>${escapeHTML(it.date || '-')} · ${escapeHTML(it.time || '-')}</div>
+                  <div><span class="text-white/45 text-xs block">Dress Code</span>${escapeHTML(it.dressCode || '-')}${it.customDressCode ? ` (${escapeHTML(it.customDressCode)})` : ''}</div>
+                  <div><span class="text-white/45 text-xs block">Song / Note</span>${escapeHTML(it.songRequest || '(none)')}</div>
+                </div>
+              ` : `
+                <p class="text-sm text-white/85 font-serif italic">${it.note ? `"${escapeHTML(it.note)}"` : 'No optional note left.'}</p>
+              `}
+            </div>
+          `;
+        }).join('');
+      }
+
+      let remoteItems = [];
+
+      async function fetchNtfy() {
+        const topic = (CFG.NTFY_TOPIC || '').trim();
+        if (!topic) return;
+        try {
+          const res = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}/json?poll=1&since=all`);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const text = await res.text();
+          const parsed = text
+            .trim()
+            .split('\n')
+            .filter(Boolean)
+            .map(line => { try { return JSON.parse(line); } catch { return null; } })
+            .filter(m => m && m.event === 'message')
+            .map(parseNtfyMessage);
+          remoteItems = parsed;
+          setStatus('ntfy.sh Live (auto-checks)', true);
+          renderFeed([...remoteItems, ...getLocalItems()]);
+        } catch (err) {
+          console.warn('ntfy poll note:', err);
+          setStatus('ntfy.sh unreachable', false);
+        }
+      }
+
+      async function startFirebaseListener() {
+        const fb = CFG.FIREBASE_CONFIG;
+        if (!fb || !fb.apiKey || !fb.projectId) return false;
+        try {
+          const [{ initializeApp, getApps }, { getAuth, signInAnonymously }, { getFirestore, collection, onSnapshot }] =
+            await Promise.all([
+              import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+              import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+              import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js'),
+            ]);
+          const app = getApps().length ? getApps()[0] : initializeApp(fb);
+          const auth = getAuth(app);
+          if (!auth.currentUser) await signInAnonymously(auth);
+          const db = getFirestore(app);
+          onSnapshot(collection(db, 'date_responses'), (snap) => {
+            const docs = [];
+            snap.forEach(d => docs.push({ id: d.id, source: 'Firebase Live', ...d.data() }));
+            remoteItems = docs;
+            setStatus('Firebase Live & Permanent', true);
+            renderFeed([...remoteItems, ...getLocalItems()]);
+          });
+          return true;
+        } catch (err) {
+          console.warn('Firebase inbox note:', err);
+          setStatus('Firebase error', false);
+          return false;
+        }
+      }
+
+      async function initInbox() {
+        const hasFb = Boolean(CFG.FIREBASE_CONFIG && CFG.FIREBASE_CONFIG.apiKey);
+        const hasNtfy = Boolean((CFG.NTFY_TOPIC || '').trim());
+        const hasFormspree = Boolean((CFG.FORMSPREE_URL || '').trim());
+
+        const noteParts = [];
+        if (hasNtfy) noteParts.push('ntfy.sh phone alerts ON (recent ~12h shown here)');
+        if (hasFormspree) noteParts.push('Formspree email backup ON (permanent)');
+        if (hasFb) noteParts.push('Firebase Firestore ON (permanent live feed)');
+        document.getElementById('configNoteText').textContent = noteParts.length
+          ? noteParts.join(' · ')
+          : 'No remote channel set in config.js yet — showing local test replies on this device only.';
+
+        renderFeed(getLocalItems());
+
+        if (hasFb) {
+          await startFirebaseListener();
+        } else if (hasNtfy) {
+          await fetchNtfy();
+          pollTimer = setInterval(fetchNtfy, 15000);
+        } else {
+          setStatus('Local preview only', false);
+        }
+      }
+
+      // Passcode check
+      const requiredPass = (CFG.REPLY_PAGE_PASSCODE || '').trim();
+      function unlock() {
+        document.getElementById('lockScreen').classList.add('hidden');
+        document.getElementById('inboxApp').classList.remove('hidden');
+        initInbox();
+      }
+
+      if (requiredPass) {
+        document.getElementById('lockScreen').classList.remove('hidden');
+        document.getElementById('inboxApp').classList.add('hidden');
+        document.getElementById('unlockForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const val = document.getElementById('passInput').value.trim();
+          if (val === requiredPass) {
+            unlock();
+          } else {
+            document.getElementById('passError').classList.remove('hidden');
+          }
+        });
+      } else {
+        unlock();
+      }
+
+      document.getElementById('refreshBtn').addEventListener('click', () => {
+        if ((CFG.NTFY_TOPIC || '').trim() && !(CFG.FIREBASE_CONFIG && CFG.FIREBASE_CONFIG.apiKey)) {
+          fetchNtfy();
+        } else {
+          renderFeed([...remoteItems, ...getLocalItems()]);
+        }
+      });
+
+      document.getElementById('testChimeBtn').addEventListener('click', () => audio.playOwnerChime());
+
+      document.getElementById('enableNotifBtn').addEventListener('click', async () => {
+        if (!('Notification' in window)) return;
+        const perm = await Notification.requestPermission();
+        setStatus(perm === 'granted' ? 'Browser alerts ON' : 'Alerts blocked', perm === 'granted');
+      });
+
+      document.getElementById('clearLocalBtn').addEventListener('click', () => {
+        localStorage.removeItem(LOCAL_KEY);
+        renderFeed(remoteItems);
+      });
+    })();
+  </script>
+</body>
+</html>
