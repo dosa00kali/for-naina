@@ -208,7 +208,7 @@
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), 0 0 14px rgba(226, 186, 120, 0.18);
     }
 
-    /* Stationery Modal, Hints, Cassette & Ticket */
+    /* Stationery Modal, Hints (Letter VII), Cassette & Ticket */
     body.candlelight .stationery-sheet,
     body.candlelight .ticket-card {
       background: linear-gradient(180deg, #2B1C21 0%, #22161A 100%);
@@ -216,13 +216,32 @@
       color: #F3E8DE;
       box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
     }
+    body.candlelight .hint-face {
+      color: #F3E8DE;
+      border-color: rgba(226, 186, 120, 0.45);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+    }
     body.candlelight .hint-front {
-      background-color: #342127;
-      border-color: rgba(226, 186, 120, 0.35);
+      background: linear-gradient(145deg, #3D252C 0%, #2C1B20 100%) !important;
+      border-color: rgba(226, 186, 120, 0.45) !important;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(243, 232, 222, 0.08);
+    }
+    body.candlelight .hint-card:hover .hint-front {
+      border-color: rgba(226, 186, 120, 0.72) !important;
+    }
+    body.candlelight .hint-front span:first-child {
+      color: #E2BA78 !important;
+    }
+    body.candlelight .hint-front .font-hand {
+      color: #F5E6DC !important;
     }
     body.candlelight .hint-back {
-      background-color: #41232C;
-      border-color: rgba(226, 186, 120, 0.48);
+      background: linear-gradient(145deg, #4B2632 0%, #321A22 100%) !important;
+      border-color: rgba(226, 186, 120, 0.58) !important;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42), inset 0 0 0 1px rgba(226, 186, 120, 0.14);
+    }
+    body.candlelight .hint-back p {
+      color: #FAF3EB !important;
     }
     body.candlelight .ticket-divider {
       border-top-color: rgba(226, 186, 120, 0.32);
