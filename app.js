@@ -1,7 +1,7 @@
 /* ============================================================================
    For Naina / Meet — Main Application Logic
    (8 Letters + Side A Spotify Popup + Candlelight Theme + Reaction Stamps
-    + Date Vibe + Secret Nickname + Saved Question)
+    + Date Vibe + Secret Nickname + Saved Question + Hidden Torn-Paper Note)
    Sends replies via whichever channels are set in config.js:
    - ntfy.sh (instant phone notification + live reply.html feed)
    - Formspree (permanent email backup)
@@ -27,6 +27,20 @@
     },
   ];
 
+  /* ------------------------------------------------------------------------
+     0b. EDIT YOUR SECRET EASTER EGG NOTE HERE
+     Unlocked by triple-tapping the little wine heart in the hero section.
+     ------------------------------------------------------------------------ */
+  const SECRET_NOTE = {
+    label: 'margin note · you found it',
+    lines: [
+      'Okay, you actually found the secret note.',
+      'Full honesty — I rewrote, checked, and tested every single page here way too many times.',
+      'Even before you answer anything, putting all of this together was already my favourite thing I did before the year ended.',
+    ],
+    signoff: '— still glad I hit send, aryan',
+  };
+
   const VIBE_PAIRINGS = [
     { key: 'drink', label: 'First sip', a: 'Chai', b: 'Cold coffee' },
     { key: 'spot', label: 'Setting', a: 'Slow walk', b: 'Corner booth' },
@@ -49,6 +63,8 @@
       icon: `<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-3.5L5 21V5z"/></svg>`,
     },
   ];
+
+  let secretNoteFound = false;
 
   function escapeHTML(str) {
     return String(str == null ? '' : str)
@@ -187,6 +203,7 @@
       if (p.secretNickname) lines.push(`Nickname For Her: ${p.secretNickname}`);
       if (p.savedQuestion) lines.push(`Question Saved For Me: ${p.savedQuestion}`);
       if (p.reactionsSummary) lines.push(`Letter Stamps: ${p.reactionsSummary}`);
+      if (p.secretNoteFound) lines.push('Secret Note Found: Yes');
       lines.push(`Song / Note: ${p.songRequest || '(none)'}`);
       return lines.join('\n');
     }
@@ -195,6 +212,7 @@
       `Note: ${p.note || '(no optional note left)'}`,
     ];
     if (p.reactionsSummary) softLines.push(`Letter Stamps: ${p.reactionsSummary}`);
+    if (p.secretNoteFound) softLines.push('Secret Note Found: Yes');
     return softLines.join('\n');
   }
 
@@ -402,7 +420,56 @@
   }
 
   /* ------------------------------------------------------------------------
-     5. Side A Mini Spotify Popup & Cassette Strip
+     5. Hidden Torn-Paper Secret Note (Triple-tap hero heart)
+     ------------------------------------------------------------------------ */
+  function openSecretNote() {
+    const modal = document.getElementById('secretNoteModal');
+    const wrap = document.getElementById('tornNoteWrap');
+    const labelEl = document.getElementById('secretNoteLabel');
+    const bodyEl = document.getElementById('secretNoteBody');
+    const signEl = document.getElementById('secretNoteSignoff');
+    if (!modal || !wrap) return;
+
+    secretNoteFound = true;
+    labelEl.textContent = SECRET_NOTE.label;
+    bodyEl.innerHTML = SECRET_NOTE.lines
+      .map((line, i) => `<p class="secret-line" style="transition-delay: ${180 + i * 170}ms;">${escapeHTML(line)}</p>`)
+      .join('');
+    signEl.textContent = SECRET_NOTE.signoff;
+
+    try {
+      audio && audio.playSparkleChime && audio.playSparkleChime();
+    } catch (_) {
+      // Ignore if audio context isn't unlocked yet
+    }
+
+    wrap.classList.remove('open');
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        wrap.classList.add('open');
+      });
+    });
+  }
+
+  function closeSecretNote() {
+    const modal = document.getElementById('secretNoteModal');
+    const wrap = document.getElementById('tornNoteWrap');
+    if (!modal || modal.classList.contains('hidden')) return;
+    wrap.classList.remove('open');
+    setTimeout(() => {
+      modal.classList.add('hidden');
+      const letterModal = document.getElementById('letterModal');
+      if (!letterModal || letterModal.classList.contains('hidden')) {
+        document.body.style.overflow = '';
+      }
+    }, 280);
+  }
+
+  /* ------------------------------------------------------------------------
+     6. Side A Mini Spotify Popup & Cassette Strip
      ------------------------------------------------------------------------ */
   let activeSongIndex = 0;
   let isSpotifyMinimized = false;
@@ -561,7 +628,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     6. The Eight Letters Data (+ Candlelight Velvet Shades & Reaction Stamps)
+     7. The Eight Letters Data (+ Candlelight Velvet Shades & Reaction Stamps)
      ------------------------------------------------------------------------ */
   const LETTERS = [
     {
@@ -800,7 +867,7 @@
   };
 
   /* ------------------------------------------------------------------------
-     7. Render Envelopes Grid & Progress Dots
+     8. Render Envelopes Grid & Progress Dots
      ------------------------------------------------------------------------ */
   function renderEnvelopes() {
     const grid = document.getElementById('envelopesGrid');
@@ -874,7 +941,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     8. Open Letter Modal with Multi-Stage 3D Fold Animation
+     9. Open Letter Modal with Multi-Stage 3D Fold Animation
      ------------------------------------------------------------------------ */
   window.__openLetter = function (id) {
     const letter = LETTERS.find(x => x.id === id);
@@ -1018,7 +1085,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     9. Conditional Flow: "Yes, I'd love to" vs "Let's talk more..."
+     10. Conditional Flow: "Yes, I'd love to" vs "Let's talk more..."
      ------------------------------------------------------------------------ */
   let selectedDressCode = 'Classic Black & Wine';
   let selectedVibes = {};
@@ -1071,6 +1138,7 @@
             note,
             letterReactions: JSON.parse(JSON.stringify(letterReactions)),
             reactionsSummary: buildReactionsSummary(),
+            secretNoteFound,
           });
           mount.innerHTML = `
             <div class="rounded-3xl bg-[#FFFDF9] border border-gold/35 shadow-xl p-9 sm:p-12 text-center">
@@ -1264,6 +1332,7 @@
           songRequest,
           letterReactions: JSON.parse(JSON.stringify(letterReactions)),
           reactionsSummary: buildReactionsSummary(),
+          secretNoteFound,
         };
 
         try {
@@ -1283,7 +1352,7 @@
   };
 
   /* ------------------------------------------------------------------------
-     10. Confirmation Keepsake Ticket + Dynamic Downloadable PNG Canvas
+     11. Confirmation Keepsake Ticket + Dynamic Downloadable PNG Canvas
      ------------------------------------------------------------------------ */
   function renderKeepsakeTicket(p) {
     const mount = document.getElementById('responseMount');
@@ -1493,7 +1562,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     11. Wire Up UI
+     12. Wire Up UI
      ------------------------------------------------------------------------ */
   document.addEventListener('DOMContentLoaded', () => {
     initTheme();
@@ -1511,13 +1580,49 @@
       showToast(next === 'candlelight' ? 'Candlelight mode on' : 'Parchment mode on', next === 'candlelight' ? '🕯️' : '☀️');
     });
 
+    // Hero heart triple-tap Easter egg
+    const heartBtn = document.getElementById('heroSecretHeart');
+    let heartTapCount = 0;
+    let heartTapTimer = null;
+    if (heartBtn) {
+      heartBtn.addEventListener('click', () => {
+        heartTapCount += 1;
+        clearTimeout(heartTapTimer);
+        heartBtn.classList.remove('pulse-1', 'pulse-2');
+        void heartBtn.offsetWidth; // restart pulse cleanly
+
+        if (heartTapCount === 1) {
+          heartBtn.classList.add('pulse-1');
+          heartTapTimer = setTimeout(() => { heartTapCount = 0; }, 1300);
+        } else if (heartTapCount === 2) {
+          heartBtn.classList.add('pulse-2');
+          heartTapTimer = setTimeout(() => { heartTapCount = 0; }, 1300);
+        } else {
+          heartTapCount = 0;
+          openSecretNote();
+        }
+      });
+    }
+
+    document.getElementById('closeSecretNoteBtn').addEventListener('click', closeSecretNote);
+    document.getElementById('secretNoteModal').addEventListener('click', (e) => {
+      if (e.target.id === 'secretNoteModal') closeSecretNote();
+    });
+
     document.getElementById('foldKeepBtn').addEventListener('click', closeLetterModal);
     document.getElementById('closeLetterIconBtn').addEventListener('click', closeLetterModal);
     document.getElementById('letterModal').addEventListener('click', (e) => {
       if (e.target.id === 'letterModal') closeLetterModal();
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeLetterModal();
+      if (e.key === 'Escape') {
+        const secretModal = document.getElementById('secretNoteModal');
+        if (secretModal && !secretModal.classList.contains('hidden')) {
+          closeSecretNote();
+        } else {
+          closeLetterModal();
+        }
+      }
     });
 
     document.getElementById('enterWithMusicBtn').addEventListener('click', () => {
