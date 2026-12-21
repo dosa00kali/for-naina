@@ -1,5 +1,5 @@
 /* ============================================================================
-   For Naina / Meet — Main Application Logic (8 Letters)
+   For Naina / Meet — Main Application Logic (8 Letters + Side A Spotify Popup + Date Vibe)
    Sends replies via whichever channels are set in config.js:
    - ntfy.sh (instant phone notification + live reply.html feed)
    - Formspree (permanent email backup)
@@ -10,6 +10,46 @@
   const CFG = window.SITE_CONFIG || {};
   const audio = window.romanticAudio;
   const LOCAL_KEY = 'for_naina_local_replies';
+
+  /* ------------------------------------------------------------------------
+     0. EDIT YOUR SIDE A SPOTIFY TRACKS HERE
+     Paste any normal Spotify Share link (track, playlist, or album).
+     In Spotify: Share -> Copy Link, then paste inside `spotifyUrl`.
+     ------------------------------------------------------------------------ */
+  const SIDE_A_SONGS = [
+    {
+      title: 'Ehsaan Tera',
+      artist: 'Mohammad Rafi',
+      note: 'Pure 90s-soul warmth for the quiet walks.',
+      spotifyUrl: '', // Paste Spotify link here
+    },
+    {
+      title: 'Tum Ho',
+      artist: 'Mohit Chauhan',
+      note: 'For the easy silences where nothing needs saying.',
+      spotifyUrl: '', // Paste Spotify link here
+    },
+    {
+      title: 'Chan Kithan',
+      artist: 'Ali Sethi',
+      note: 'A little late-evening magic on shared earphones.',
+      spotifyUrl: '', // Paste Spotify link here
+    },
+    {
+      title: 'Bikhra',
+      artist: 'Abdul Hannan & Rayaan Rauf',
+      note: 'Soft, honest, and impossible to skip.',
+      spotifyUrl: '', // Paste Spotify link here
+    },
+  ];
+
+  const VIBE_PAIRINGS = [
+    { key: 'drink', label: 'First sip', a: 'Chai', b: 'Cold coffee' },
+    { key: 'spot', label: 'Setting', a: 'Slow walk', b: 'Corner booth' },
+    { key: 'soundtrack', label: 'Soundtrack', a: 'Old Bollywood', b: 'Soft indie' },
+    { key: 'sky', label: 'Best hour', a: 'Golden sunset', b: 'Evening lights' },
+    { key: 'bite', label: 'Craving', a: 'Sweet', b: 'Spicy' },
+  ];
 
   function escapeHTML(str) {
     return String(str == null ? '' : str)
@@ -26,6 +66,36 @@
     const m = String(d.getMonth() + 1).padStart(2, '0');
     const day = String(d.getDate()).padStart(2, '0');
     return `${y}-${m}-${day}`;
+  }
+
+  function parseSpotifyLink(rawUrl) {
+    const url = String(rawUrl || '').trim();
+    if (!url) return null;
+    const webMatch = url.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|playlist|album)\/([A-Za-z0-9]+)/i);
+    if (webMatch) {
+      const type = webMatch[1].toLowerCase();
+      const id = webMatch[2];
+      return {
+        type,
+        id,
+        embedUrl: `https://open.spotify.com/embed/${type}/${id}?utm_source=generator&theme=0`,
+        openUrl: `https://open.spotify.com/${type}/${id}`,
+        height: type === 'track' ? 152 : 352,
+      };
+    }
+    const uriMatch = url.match(/^spotify:(track|playlist|album):([A-Za-z0-9]+)$/i);
+    if (uriMatch) {
+      const type = uriMatch[1].toLowerCase();
+      const id = uriMatch[2];
+      return {
+        type,
+        id,
+        embedUrl: `https://open.spotify.com/embed/${type}/${id}?utm_source=generator&theme=0`,
+        openUrl: `https://open.spotify.com/${type}/${id}`,
+        height: type === 'track' ? 152 : 352,
+      };
+    }
+    return null;
   }
 
   /* ------------------------------------------------------------------------
@@ -61,14 +131,16 @@
   function formatReadableReply(p) {
     if (p.choice === 'yes') {
       const dress = p.customDressCode ? `${p.dressCode} (${p.customDressCode})` : p.dressCode;
-      return [
+      const lines = [
         'Choice: YES',
         `Meeting Spot: ${p.metroStation}`,
         `Date: ${p.date}`,
         `Time: ${p.time}`,
         `Dress Code: ${dress}`,
-        `Song / Note: ${p.songRequest || '(none)'}`,
-      ].join('\n');
+      ];
+      if (p.vibeSummary) lines.push(`Date Vibe: ${p.vibeSummary}`);
+      lines.push(`Song / Note: ${p.songRequest || '(none)'}`);
+      return lines.join('\n');
     }
     return [
       "Choice: Let's talk more...",
@@ -275,7 +347,154 @@
   }
 
   /* ------------------------------------------------------------------------
-     4. The Eight Letters Data
+     4. Side A Mini Spotify Popup & Cassette Strip
+     ------------------------------------------------------------------------ */
+  let activeSongIndex = 0;
+  let isSpotifyMinimized = false;
+  let spotifyLoadedOnce = false;
+
+  function renderSideAStrip() {
+    const grid = document.getElementById('sideAStripGrid');
+    if (!grid) return;
+    grid.innerHTML = SIDE_A_SONGS.map((s, i) => {
+      const isCurrent = spotifyLoadedOnce && i === activeSongIndex;
+      return `
+        <button type="button"
+                onclick="window.__openSpotifyPopup(${i})"
+                class="group flex items-center gap-3.5 text-left px-4 py-3 rounded-2xl border transition ${
+                  isCurrent
+                    ? 'bg-blush/45 border-wine/45 shadow-sm'
+                    : 'bg-parchment/55 border-gold/25 hover:bg-blush/30 hover:border-wine/30'
+                }">
+          <span class="w-9 h-9 rounded-full shrink-0 flex items-center justify-center border transition ${
+            isCurrent
+              ? 'bg-wine text-parchment border-wine'
+              : 'bg-white text-wine border-wine/20 group-hover:bg-wine group-hover:text-parchment'
+          }">
+            <svg class="w-3.5 h-3.5 ml-0.5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+          </span>
+          <span class="min-w-0 flex-1">
+            <span class="block text-sm font-serif italic font-semibold text-wine leading-tight truncate">${escapeHTML(s.title)}</span>
+            <span class="block text-[11px] text-inkLight truncate">${escapeHTML(s.artist)}</span>
+            <span class="block font-hand text-base text-inkLight/85 leading-tight mt-0.5 truncate">${escapeHTML(s.note)}</span>
+          </span>
+          <span class="text-[10px] font-sans text-gold font-semibold shrink-0">0${i + 1}</span>
+        </button>
+      `;
+    }).join('');
+  }
+
+  function renderSpotifyTrackList() {
+    const list = document.getElementById('spotifyTrackList');
+    if (!list) return;
+    list.innerHTML = SIDE_A_SONGS.map((s, i) => {
+      const active = i === activeSongIndex;
+      return `
+        <button type="button"
+                onclick="window.__selectSpotifyTrack(${i})"
+                class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-xs transition ${
+                  active
+                    ? 'bg-wine text-parchment font-medium shadow-sm'
+                    : 'bg-parchment/70 text-ink hover:bg-blush/50'
+                }">
+          <span class="truncate">${i + 1}. ${escapeHTML(s.title)} <span class="${active ? 'text-parchment/75' : 'text-inkLight'}">· ${escapeHTML(s.artist)}</span></span>
+          <span class="text-[10px] shrink-0 ${active ? 'text-gold' : 'text-wine/60'}">${active ? 'Now' : 'Play'}</span>
+        </button>
+      `;
+    }).join('');
+  }
+
+  function setSpotifyMinimized(minState) {
+    isSpotifyMinimized = minState;
+    const body = document.getElementById('spotifyPopupBody');
+    const minBtn = document.getElementById('spotifyMinBtn');
+    if (minState) {
+      body.classList.add('h-0', 'opacity-0', 'pointer-events-none');
+      body.classList.remove('max-h-[75vh]');
+      body.style.overflow = 'hidden';
+      minBtn.innerHTML = `
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+        </svg>`;
+      minBtn.setAttribute('aria-label', 'Expand player');
+      minBtn.title = 'Expand player';
+    } else {
+      body.classList.remove('h-0', 'opacity-0', 'pointer-events-none');
+      body.classList.add('max-h-[75vh]');
+      body.style.overflow = '';
+      minBtn.innerHTML = `
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4"/>
+        </svg>`;
+      minBtn.setAttribute('aria-label', 'Minimize player (keeps playing)');
+      minBtn.title = 'Minimize (keeps playing)';
+    }
+  }
+
+  window.__selectSpotifyTrack = function (index) {
+    const song = SIDE_A_SONGS[index];
+    if (!song) return;
+    activeSongIndex = index;
+    spotifyLoadedOnce = true;
+
+    document.getElementById('spotifyTrackTitle').textContent = `${song.title} — ${song.artist}`;
+    document.getElementById('spotifyTrackNote').textContent = `"${song.note}"`;
+
+    const parsed = parseSpotifyLink(song.spotifyUrl);
+    const embedWrap = document.getElementById('spotifyEmbedWrap');
+    const frame = document.getElementById('spotifyEmbedFrame');
+    const fallback = document.getElementById('spotifyFallbackCard');
+    const extLink = document.getElementById('spotifyOpenExternal');
+
+    if (parsed) {
+      embedWrap.classList.remove('hidden');
+      fallback.classList.add('hidden');
+      frame.height = String(parsed.height);
+      if (frame.getAttribute('src') !== parsed.embedUrl) {
+        frame.setAttribute('src', parsed.embedUrl);
+      }
+      extLink.href = parsed.openUrl;
+      extLink.classList.remove('hidden');
+    } else {
+      embedWrap.classList.add('hidden');
+      fallback.classList.remove('hidden');
+      frame.removeAttribute('src');
+      extLink.classList.add('hidden');
+    }
+
+    renderSpotifyTrackList();
+    renderSideAStrip();
+  };
+
+  window.__openSpotifyPopup = function (index) {
+    const popup = document.getElementById('spotifyPopup');
+    const idx = typeof index === 'number' ? index : activeSongIndex;
+    popup.classList.remove('hidden');
+    setSpotifyMinimized(false);
+    if (!spotifyLoadedOnce || typeof index === 'number') {
+      window.__selectSpotifyTrack(idx);
+    }
+  };
+
+  window.__openSpotifyFromLetter = function () {
+    closeLetterModal();
+    setTimeout(() => window.__openSpotifyPopup(activeSongIndex), 380);
+  };
+
+  function closeSpotifyPopup() {
+    const popup = document.getElementById('spotifyPopup');
+    const frame = document.getElementById('spotifyEmbedFrame');
+    popup.classList.add('hidden');
+    frame.removeAttribute('src');
+    spotifyLoadedOnce = false;
+    setSpotifyMinimized(false);
+    renderSideAStrip();
+  }
+
+  /* ------------------------------------------------------------------------
+     5. The Eight Letters Data
      ------------------------------------------------------------------------ */
   const LETTERS = [
     {
@@ -318,6 +537,11 @@
         <p>I picture us walking slowly with nowhere urgent to be, sharing one pair of earphones — so half of your favourite playlist and half of mine blend together into the evening.</p>
         <p>I'll quietly step onto the traffic side of the road without making a big deal out of it. I'll hold doors open, match my pace to yours, and trade songs with you until we discover a track that immediately becomes <em>ours</em>.</p>
         <p>The best moments rarely happen in loud places. Usually, they're just two people walking side by side, laughing at something tiny nobody else would understand.</p>
+        <div class="pt-2 text-center">
+          <button type="button" onclick="window.__openSpotifyFromLetter()" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blush/55 hover:bg-wine text-wine hover:text-parchment border border-wine/20 font-sans text-xs font-medium transition">
+            <span>Listen to Side A →</span>
+          </button>
+        </div>
       `,
     },
     {
@@ -451,7 +675,7 @@
   let currentLetterId = null;
 
   /* ------------------------------------------------------------------------
-     5. Render Envelopes Grid & Progress Dots
+     6. Render Envelopes Grid & Progress Dots
      ------------------------------------------------------------------------ */
   function renderEnvelopes() {
     const grid = document.getElementById('envelopesGrid');
@@ -524,7 +748,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     6. Open Letter Modal with Multi-Stage 3D Fold Animation
+     7. Open Letter Modal with Multi-Stage 3D Fold Animation
      ------------------------------------------------------------------------ */
   window.__openLetter = function (id) {
     const letter = LETTERS.find(x => x.id === id);
@@ -653,9 +877,20 @@
   }
 
   /* ------------------------------------------------------------------------
-     7. Conditional Flow: "Yes, I'd love to" vs "Let's talk more..."
+     8. Conditional Flow: "Yes, I'd love to" vs "Let's talk more..."
      ------------------------------------------------------------------------ */
   let selectedDressCode = 'Classic Black & Wine';
+  let selectedVibes = {};
+
+  function updateVibeButtons(mount) {
+    mount.querySelectorAll('.vibe-btn').forEach(btn => {
+      const { vibeKey, vibeVal } = btn.dataset;
+      const isSelected = selectedVibes[vibeKey] === vibeVal;
+      btn.className = isSelected
+        ? 'vibe-btn px-3 py-1.5 rounded-full text-[11px] font-medium border border-wine bg-wine text-parchment shadow-sm transition'
+        : 'vibe-btn px-3 py-1.5 rounded-full text-[11px] font-medium border border-gold/35 bg-white/75 text-inkLight hover:border-wine/50 hover:text-wine transition';
+    });
+  }
 
   window.__chooseAnswer = function (choice) {
     openedIds.add(8);
@@ -707,6 +942,7 @@
     } else {
       audio.playSparkleChime();
       triggerPetalBurst();
+      selectedVibes = {};
 
       const dressOptions = [
         { name: 'Classic Black & Wine', dots: ['#1A1A1A', '#6B1D2F'] },
@@ -773,6 +1009,26 @@
               <input id="customDressInput" type="text" placeholder="Or write your own colour / outfit idea here" class="mt-2.5 w-full rounded-xl border border-gold/35 bg-parchment/40 px-4 py-2.5 text-xs text-ink focus:outline-none focus:border-wine transition" />
             </div>
 
+            <!-- This or That Date Vibe Card -->
+            <div class="rounded-2xl bg-parchment/60 border border-gold/35 p-4 sm:p-5">
+              <div class="flex items-baseline justify-between gap-2 mb-3">
+                <label class="block text-xs font-semibold text-wine uppercase tracking-[0.14em]">Quick This or That</label>
+                <span class="font-hand text-base text-inkLight">optional · sets the mood</span>
+              </div>
+              <div class="space-y-2.5">
+                ${VIBE_PAIRINGS.map(v => `
+                  <div class="flex flex-wrap items-center justify-between gap-2 py-1 border-b border-dashed border-gold/25 last:border-b-0">
+                    <span class="text-[11px] font-medium text-inkLight">${v.label}</span>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" data-vibe-key="${v.key}" data-vibe-val="${v.a}" class="vibe-btn px-3 py-1.5 rounded-full text-[11px] font-medium border border-gold/35 bg-white/75 text-inkLight hover:border-wine/50 hover:text-wine transition">${v.a}</button>
+                      <span class="text-[10px] italic font-serif text-inkLight/60">or</span>
+                      <button type="button" data-vibe-key="${v.key}" data-vibe-val="${v.b}" class="vibe-btn px-3 py-1.5 rounded-full text-[11px] font-medium border border-gold/35 bg-white/75 text-inkLight hover:border-wine/50 hover:text-wine transition">${v.b}</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
             <div>
               <label class="block text-xs font-semibold text-ink mb-1.5">One song you want on our shared earphones, or anything you want to tell me</label>
               <input id="songNoteInput" type="text" placeholder="Optional — a track, a mood, or a little note..." class="w-full rounded-xl border border-gold/35 bg-parchment/40 px-4 py-2.5 text-sm text-ink focus:outline-none focus:border-wine transition" />
@@ -801,6 +1057,18 @@
         });
       });
 
+      mount.querySelectorAll('.vibe-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const { vibeKey, vibeVal } = btn.dataset;
+          if (selectedVibes[vibeKey] === vibeVal) {
+            delete selectedVibes[vibeKey];
+          } else {
+            selectedVibes[vibeKey] = vibeVal;
+          }
+          updateVibeButtons(mount);
+        });
+      });
+
       document.getElementById('datePlanForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const metroStation = document.getElementById('metroInput').value.trim();
@@ -818,6 +1086,7 @@
         submitBtn.disabled = true;
         submitBtn.textContent = 'Sealing your keepsake...';
 
+        const vibeList = VIBE_PAIRINGS.map(v => selectedVibes[v.key]).filter(Boolean);
         const payload = {
           choice: 'yes',
           metroStation,
@@ -825,6 +1094,8 @@
           time,
           dressCode: selectedDressCode,
           customDressCode,
+          vibes: { ...selectedVibes },
+          vibeSummary: vibeList.join(' · '),
           songRequest,
         };
 
@@ -845,7 +1116,7 @@
   };
 
   /* ------------------------------------------------------------------------
-     8. Confirmation Keepsake Ticket + Downloadable PNG Canvas
+     9. Confirmation Keepsake Ticket + Downloadable PNG Canvas
      ------------------------------------------------------------------------ */
   function renderKeepsakeTicket(p) {
     const mount = document.getElementById('responseMount');
@@ -856,6 +1127,9 @@
       month: 'long',
       year: 'numeric',
     });
+    const vibePills = VIBE_PAIRINGS
+      .map(v => (p.vibes && p.vibes[v.key]) || null)
+      .filter(Boolean);
 
     mount.innerHTML = `
       <div class="ticket-card rounded-3xl p-7 sm:p-10 text-center">
@@ -876,6 +1150,14 @@
             <span class="text-[11px] uppercase tracking-wider text-inkLight">Dress Code</span>
             <span class="text-sm font-medium text-wine text-right">${escapeHTML(dressDisplay)}</span>
           </div>
+          ${vibePills.length ? `
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2 border-b border-gold/20 pb-3">
+              <span class="text-[11px] uppercase tracking-wider text-inkLight shrink-0">Date Vibe</span>
+              <div class="flex flex-wrap sm:justify-end gap-1.5">
+                ${vibePills.map(v => `<span class="px-2.5 py-0.5 rounded-full bg-blush/55 border border-gold/40 text-[11px] text-wine font-medium">${escapeHTML(v)}</span>`).join('')}
+              </div>
+            </div>
+          ` : ''}
           <div class="flex justify-between gap-4 pb-1">
             <span class="text-[11px] uppercase tracking-wider text-inkLight">Destination</span>
             <span class="text-sm font-serif italic text-wine text-right">Secret Surprise ✨ (Trust me)</span>
@@ -898,7 +1180,8 @@
     });
 
     document.getElementById('copyTicketBtn').addEventListener('click', () => {
-      const text = `Our First Date Keepsake\nFor: Naina / Meet · From: Aryan / Masala Dosa\nMeeting Spot: ${p.metroStation}\nDate: ${formattedDate} at ${p.time}\nDress Code: ${dressDisplay}\nDestination: Secret Surprise (Trust me)`;
+      const vibeLine = p.vibeSummary ? `\nDate Vibe: ${p.vibeSummary}` : '';
+      const text = `Our First Date Keepsake\nFor: Naina / Meet · From: Aryan / Masala Dosa\nMeeting Spot: ${p.metroStation}\nDate: ${formattedDate} at ${p.time}\nDress Code: ${dressDisplay}${vibeLine}\nDestination: Secret Surprise (Trust me)`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(
           () => showToast('Keepsake details copied!', '📋'),
@@ -920,6 +1203,25 @@
     showToast('Keepsake details copied!', '📋');
   }
 
+  function drawWrappedCentered(ctx, text, centerX, startY, maxWidth, lineHeight) {
+    const words = String(text).split(' ');
+    const lines = [];
+    let current = '';
+    for (const w of words) {
+      const test = current ? `${current} ${w}` : w;
+      if (ctx.measureText(test).width > maxWidth && current) {
+        lines.push(current);
+        current = w;
+      } else {
+        current = test;
+      }
+    }
+    if (current) lines.push(current);
+    lines.slice(0, 2).forEach((ln, i) => {
+      ctx.fillText(ln, centerX, startY + i * lineHeight);
+    });
+  }
+
   function exportKeepsakePNG(p, formattedDate, dressDisplay) {
     const c = document.getElementById('keepsakeExportCanvas');
     const ctx = c.getContext('2d');
@@ -933,17 +1235,17 @@
     ctx.fillStyle = '#6B1D2F';
     ctx.textAlign = 'center';
     ctx.font = 'italic 68px Georgia, serif';
-    ctx.fillText('Our First Date Keepsake', c.width / 2, 250);
+    ctx.fillText('Our First Date Keepsake', c.width / 2, 225);
 
     ctx.fillStyle = '#5C4348';
     ctx.font = '32px Georgia, serif';
-    ctx.fillText('For Naina / Meet  ·  From Aryan / Masala Dosa', c.width / 2, 325);
+    ctx.fillText('For Naina / Meet  ·  From Aryan / Masala Dosa', c.width / 2, 295);
 
     ctx.strokeStyle = 'rgba(107,29,47,0.22)';
     ctx.setLineDash([12, 10]);
     ctx.beginPath();
-    ctx.moveTo(140, 410);
-    ctx.lineTo(c.width - 140, 410);
+    ctx.moveTo(140, 365);
+    ctx.lineTo(c.width - 140, 365);
     ctx.stroke();
     ctx.setLineDash([]);
 
@@ -952,16 +1254,24 @@
       ['DATE', formattedDate],
       ['TIME', p.time],
       ['DRESS CODE', dressDisplay],
-      ['DESTINATION', 'Secret Surprise (Trust me)'],
     ];
+    if (p.vibeSummary) {
+      rows.push(['DATE VIBE', p.vibeSummary]);
+    }
+    rows.push(['DESTINATION', 'Secret Surprise (Trust me)']);
+
+    const hasSix = rows.length === 6;
+    const startY = hasSix ? 442 : 495;
+    const step = hasSix ? 132 : 138;
+
     rows.forEach(([k, v], i) => {
-      const y = 520 + i * 130;
+      const y = startY + i * step;
       ctx.fillStyle = '#C59B5F';
-      ctx.font = '24px sans-serif';
+      ctx.font = '23px sans-serif';
       ctx.fillText(k, c.width / 2, y);
       ctx.fillStyle = '#2E1F22';
-      ctx.font = 'italic 38px Georgia, serif';
-      ctx.fillText(String(v).slice(0, 42), c.width / 2, y + 52);
+      ctx.font = k === 'DATE VIBE' ? 'italic 30px Georgia, serif' : 'italic 37px Georgia, serif';
+      drawWrappedCentered(ctx, String(v), c.width / 2, y + 48, 820, 40);
     });
 
     const a = document.createElement('a');
@@ -972,10 +1282,11 @@
   }
 
   /* ------------------------------------------------------------------------
-     9. Wire Up UI
+     10. Wire Up UI
      ------------------------------------------------------------------------ */
   document.addEventListener('DOMContentLoaded', () => {
     renderEnvelopes();
+    renderSideAStrip();
     loopAmb();
 
     if ((CFG.CUSTOM_SONG_URL || '').trim()) {
@@ -1004,6 +1315,25 @@
 
     document.getElementById('scrollToLettersBtn').addEventListener('click', () => {
       document.getElementById('lettersSection').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // Side A Spotify popup controls
+    document.getElementById('spotifyPillBtn').addEventListener('click', () => {
+      const popup = document.getElementById('spotifyPopup');
+      if (popup.classList.contains('hidden')) {
+        window.__openSpotifyPopup();
+      } else if (isSpotifyMinimized) {
+        setSpotifyMinimized(false);
+      } else {
+        setSpotifyMinimized(true);
+      }
+    });
+    document.getElementById('spotifyMinBtn').addEventListener('click', () => {
+      setSpotifyMinimized(!isSpotifyMinimized);
+    });
+    document.getElementById('spotifyCloseBtn').addEventListener('click', closeSpotifyPopup);
+    document.getElementById('spotifyBgToggleBtn').addEventListener('click', () => {
+      audio.toggle();
     });
 
     document.getElementById('musicToggleBtn').addEventListener('click', () => audio.toggle());

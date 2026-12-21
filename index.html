@@ -50,6 +50,16 @@
     <div id="toastInner" class="px-5 py-3 rounded-full bg-ink text-parchment text-xs sm:text-sm font-medium shadow-xl border border-gold/30 flex items-center gap-2 whitespace-nowrap"></div>
   </div>
 
+  <!-- Floating Side A Spotify Pill (Top Left) -->
+  <div id="spotifyPillWrap" class="fixed top-4 left-4 z-50">
+    <button id="spotifyPillBtn" type="button" aria-label="Open Side A Spotify popup" class="flex items-center gap-2 bg-white/85 backdrop-blur-md border border-gold/35 shadow-lg shadow-wine/10 rounded-full px-3 py-2 text-wine hover:bg-white transition">
+      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.59 14.42c-.18.29-.56.39-.86.21-2.36-1.44-5.33-1.77-8.83-.97-.34.08-.67-.13-.75-.47-.08-.34.13-.67.47-.75 3.83-.88 7.11-.5 9.76 1.12.29.18.39.56.21.86zm1.22-2.72c-.23.37-.71.49-1.08.26-2.7-1.66-6.82-2.14-10.01-1.17-.42.13-.86-.11-.99-.53-.13-.42.11-.86.53-.99 3.65-1.11 8.19-.57 11.29 1.34.37.23.49.71.26 1.09zm.1-2.83C14.67 8.95 9.33 8.77 6.24 9.71c-.5.15-1.02-.13-1.17-.63-.15-.5.13-1.02.63-1.17 3.55-1.08 9.45-.87 13.18 1.35.45.27.59.84.33 1.29-.27.44-.85.59-1.3.32z"/>
+      </svg>
+      <span class="font-sans text-[11px] font-medium tracking-wide text-ink">Side A</span>
+    </button>
+  </div>
+
   <!-- Floating Minimalist Music Pill (Top Right) -->
   <div id="musicPillWrap" class="fixed top-4 right-4 z-50 flex flex-col items-end gap-2">
     <div class="flex items-center gap-1.5 bg-white/85 backdrop-blur-md border border-gold/35 shadow-lg shadow-wine/10 rounded-full px-3 py-2 transition-all">
@@ -84,6 +94,75 @@
       </button>
     </div>
   </div>
+
+  <!-- Floating Mini Spotify Popup Window (stays alive when minimized) -->
+  <aside id="spotifyPopup" class="hidden fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:bottom-5 sm:w-[360px] z-[85] rounded-2xl bg-[#FFFDF9]/95 backdrop-blur-md border border-gold/45 shadow-2xl shadow-wine/20 overflow-hidden transition-all duration-300">
+    <!-- Popup Header -->
+    <div class="flex items-center justify-between gap-2 px-4 py-3 bg-gradient-to-r from-[#6B1D2F] to-[#83283D] text-parchment">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-2 h-2 rounded-full bg-gold shrink-0"></span>
+        <div class="min-w-0">
+          <p class="text-[9px] uppercase tracking-[0.2em] text-gold/90 leading-none">Side A · Mixtape</p>
+          <p id="spotifyTrackTitle" class="font-serif italic text-base leading-tight truncate mt-0.5">Select a track</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1 shrink-0">
+        <button id="spotifyMinBtn" type="button" aria-label="Minimize player (keeps playing)" title="Minimize (keeps playing)" class="w-7 h-7 rounded-full hover:bg-white/15 flex items-center justify-center transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4"/>
+          </svg>
+        </button>
+        <button id="spotifyCloseBtn" type="button" aria-label="Close and stop player" title="Close & stop" class="w-7 h-7 rounded-full hover:bg-white/15 flex items-center justify-center transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Body (collapsed via h-0 so audio keeps playing when minimized) -->
+    <div id="spotifyPopupBody" class="transition-all duration-300 max-h-[75vh] overflow-y-auto">
+      <div class="p-3.5 space-y-3">
+        <p id="spotifyTrackNote" class="font-hand text-lg text-inkLight leading-snug px-1"></p>
+
+        <!-- Spotify Embed -->
+        <div id="spotifyEmbedWrap" class="rounded-xl overflow-hidden bg-[#191414]">
+          <iframe
+            id="spotifyEmbedFrame"
+            title="Spotify Player"
+            style="border-radius:12px"
+            width="100%"
+            height="152"
+            frameborder="0"
+            allowfullscreen=""
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            loading="lazy">
+          </iframe>
+        </div>
+
+        <!-- Fallback shown only if Spotify URL hasn't been pasted yet -->
+        <div id="spotifyFallbackCard" class="hidden rounded-xl border border-dashed border-gold/50 bg-blush/35 px-4 py-6 text-center">
+          <p class="font-serif italic text-lg text-wine">Track link not added yet</p>
+          <p class="text-[11px] text-inkLight mt-1 leading-relaxed">
+            Paste a Spotify Share link inside <code class="px-1 py-0.5 rounded bg-white/80 text-wine text-[10px]">SIDE_A_SONGS</code> in <code class="px-1 py-0.5 rounded bg-white/80 text-wine text-[10px]">app.js</code>.
+          </p>
+        </div>
+
+        <!-- Track Switcher Pills -->
+        <div id="spotifyTrackList" class="flex flex-col gap-1.5"></div>
+
+        <!-- Helpful Footer Controls -->
+        <div class="pt-2 border-t border-gold/25 flex items-center justify-between gap-2 text-[11px]">
+          <button id="spotifyBgToggleBtn" type="button" class="text-inkLight hover:text-wine transition underline decoration-gold/50 underline-offset-2">
+            Toggle bg music
+          </button>
+          <a id="spotifyOpenExternal" href="#" target="_blank" rel="noopener noreferrer" class="hidden text-wine font-medium hover:opacity-75 transition">
+            Open in Spotify ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  </aside>
 
   <!-- Welcoming Intro Overlay -->
   <div id="introOverlay" class="fixed inset-0 z-[100] flex items-center justify-center p-5 bg-[#FAF3EB]/95 backdrop-blur-md transition-opacity duration-700">
@@ -162,7 +241,7 @@
     </section>
 
     <!-- 2. The Eight Letters Grid -->
-    <section id="lettersSection" class="relative px-5 sm:px-8 pt-10 pb-24 max-w-6xl mx-auto">
+    <section id="lettersSection" class="relative px-5 sm:px-8 pt-10 pb-20 max-w-6xl mx-auto">
       <div class="text-center mb-12">
         <p class="text-[11px] uppercase tracking-[0.26em] text-gold font-medium mb-2">Eight Sealed Envelopes</p>
         <h2 class="font-serif italic text-3xl sm:text-5xl text-wine mb-3">Take your time opening them</h2>
@@ -179,6 +258,18 @@
           0 of 8 letters unfolded
         </p>
       </div>
+
+      <!-- 90s Side A Mini Cassette Strip -->
+      <div id="sideAStripWrap" class="mt-16 max-w-3xl mx-auto rounded-3xl bg-[#FFFDF9]/85 border border-gold/35 shadow-lg shadow-wine/5 p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6 pb-4 border-b border-dashed border-gold/40">
+          <div>
+            <p class="text-[10px] uppercase tracking-[0.24em] text-gold font-semibold">Side A · Shared Earphones</p>
+            <h3 class="font-serif italic text-2xl sm:text-3xl text-wine mt-0.5">Songs that feel a little like you</h3>
+          </div>
+          <p class="font-hand text-xl text-inkLight">tap any track to pop open Spotify</p>
+        </div>
+        <div id="sideAStripGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
     </section>
 
     <!-- 3. Post-Response Section -->
@@ -186,7 +277,7 @@
       <div id="responseMount"></div>
     </section>
 
-    <footer class="relative z-10 text-center pb-12 pt-6 px-5">
+    <footer class="relative z-10 text-center pb-16 pt-6 px-5">
       <div class="w-16 h-px bg-gold/40 mx-auto mb-5"></div>
       <p class="font-hand text-2xl text-inkLight/80">made quietly, with real ink in spirit</p>
       <p class="text-[11px] tracking-[0.18em] uppercase text-inkLight/50 mt-1">
