@@ -23,7 +23,7 @@
       title: 'A Song For You', // Optional: replace with the exact track title
       artist: 'Side A · On Repeat', // Optional: replace with the artist name
       note: 'Soft, honest, and impossible to skip.', // Optional: your one-line note
-      spotifyUrl: 'https://open.spotify.com/track/2EN5aTDtX8852Ih3ss8Rih',
+      spotifyUrl: 'https://open.spotify.com/track/7uNnlVit5qDvfOje0pqICF?si=0e25ea3c94c4415d',
     },
   ];
 
