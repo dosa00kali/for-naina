@@ -38,6 +38,240 @@
   </script>
 
   <link rel="stylesheet" href="./styles.css" />
+
+  <!-- Theme Variables, Reaction Stamps & Candlelight Evening Theme -->
+  <style id="candlelightStyles">
+    body {
+      transition: background-color 0.45s ease, color 0.45s ease;
+    }
+
+    .envelope-card {
+      background-color: var(--env-light, #F3D6D9);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, background-color 0.45s ease;
+    }
+
+    /* Stamp pop micro-feedback */
+    .stamp-btn {
+      transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    .stamp-btn.stamp-pop {
+      transform: scale(0.93);
+    }
+
+    /* Candlelight (Evening Burgundy & Espresso) */
+    body.candlelight {
+      background-color: #191013;
+      background-image:
+        radial-gradient(ellipse at 18% 12%, rgba(197, 134, 68, 0.14), transparent 46%),
+        radial-gradient(ellipse at 85% 78%, rgba(122, 34, 54, 0.22), transparent 52%);
+      color: #F3E8DE;
+      color-scheme: dark;
+    }
+
+    body.candlelight .paper-grain {
+      opacity: 0.04;
+    }
+
+    body.candlelight .candle-orb {
+      background: radial-gradient(circle, rgba(224, 168, 92, 0.24), transparent 70%) !important;
+    }
+
+    /* Typography remapping */
+    body.candlelight .text-wine { color: #F0CEC7; }
+    body.candlelight .text-wine\/85,
+    body.candlelight .text-wine\/80,
+    body.candlelight .text-wine\/75,
+    body.candlelight .text-wine\/70,
+    body.candlelight .text-wine\/60 { color: rgba(240, 206, 199, 0.84); }
+    body.candlelight .text-ink { color: #F3E8DE; }
+    body.candlelight .text-ink\/90,
+    body.candlelight .text-ink\/85 { color: rgba(243, 232, 222, 0.9); }
+    body.candlelight .text-inkLight,
+    body.candlelight .text-inkLight\/90,
+    body.candlelight .text-inkLight\/85,
+    body.candlelight .text-inkLight\/80,
+    body.candlelight .text-inkLight\/60,
+    body.candlelight .text-inkLight\/50 { color: #CCB4AC; }
+    body.candlelight .text-gold { color: #E2BA78; }
+
+    /* Buttons that stay rich wine */
+    body.candlelight .bg-wine {
+      background-color: #82283C;
+      color: #FAF3EB;
+    }
+    body.candlelight .bg-wine:hover {
+      background-color: #933046;
+    }
+    body.candlelight .bg-wine\/10 {
+      background-color: rgba(226, 186, 120, 0.14);
+      color: #F3E2D8;
+      border-color: rgba(226, 186, 120, 0.34);
+    }
+    body.candlelight .bg-wine\/15 {
+      background-color: rgba(240, 206, 199, 0.16);
+      border-color: rgba(240, 206, 199, 0.28);
+    }
+
+    /* Floating pills & dropdown */
+    body.candlelight #musicPillWrap > div,
+    body.candlelight #spotifyPillBtn,
+    body.candlelight #themeToggleBtn,
+    body.candlelight #moodDropdown {
+      background-color: rgba(39, 25, 30, 0.92);
+      border-color: rgba(226, 186, 120, 0.36);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+    body.candlelight #themeToggleBtn {
+      color: #E2BA78;
+    }
+    body.candlelight #moodDropdown .mood-opt:hover {
+      background-color: rgba(130, 40, 60, 0.35);
+    }
+
+    /* Intro overlay */
+    body.candlelight #introOverlay {
+      background-color: rgba(25, 16, 19, 0.96);
+    }
+    body.candlelight #introOverlay > div {
+      background-color: rgba(41, 26, 31, 0.92);
+      border-color: rgba(226, 186, 120, 0.38);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Soft surfaces */
+    body.candlelight .bg-white\/85,
+    body.candlelight .bg-white\/80,
+    body.candlelight .bg-white\/75,
+    body.candlelight .bg-white\/70,
+    body.candlelight .bg-white\/65,
+    body.candlelight .bg-white {
+      background-color: rgba(49, 32, 37, 0.88);
+      border-color: rgba(226, 186, 120, 0.28);
+    }
+    body.candlelight .bg-white\/30 {
+      background-color: rgba(243, 232, 222, 0.08);
+    }
+    body.candlelight .bg-parchment\/70,
+    body.candlelight .bg-parchment\/60,
+    body.candlelight .bg-parchment\/55,
+    body.candlelight .bg-parchment\/50,
+    body.candlelight .bg-parchment\/45,
+    body.candlelight .bg-parchment\/40 {
+      background-color: rgba(28, 18, 22, 0.72);
+    }
+    body.candlelight .bg-blush\/60,
+    body.candlelight .bg-blush\/55,
+    body.candlelight .bg-blush\/50,
+    body.candlelight .bg-blush\/45,
+    body.candlelight .bg-blush\/40,
+    body.candlelight .bg-blush\/35,
+    body.candlelight .bg-blush\/30 {
+      background-color: rgba(114, 42, 58, 0.32);
+    }
+    body.candlelight .bg-\[\#FFFDF9\],
+    body.candlelight .bg-\[\#FFFDF9\]\/95,
+    body.candlelight .bg-\[\#FFFDF9\]\/85 {
+      background-color: rgba(38, 24, 29, 0.94);
+    }
+
+    /* Envelopes in candlelight */
+    body.candlelight .envelope-card {
+      background-color: var(--env-dark, #3F242B);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(240, 206, 199, 0.08);
+    }
+    body.candlelight .envelope-card .border-wine\/20,
+    body.candlelight .envelope-card .border-wine\/35 {
+      border-color: rgba(240, 206, 199, 0.24);
+    }
+    body.candlelight .envelope-card .border-gold\/25 {
+      border-color: rgba(226, 186, 120, 0.3);
+    }
+    body.candlelight .envelope-card svg [stroke="#6B1D2F"] {
+      stroke: #F0CEC7;
+    }
+    body.candlelight .envelope-card svg [fill="#6B1D2F"] {
+      fill: #F0CEC7;
+    }
+    body.candlelight .envelope-card svg [stroke="#C59B5F"] {
+      stroke: #E2BA78;
+    }
+    body.candlelight .envelope-card svg [fill="#C59B5F"] {
+      fill: #E2BA78;
+    }
+    body.candlelight .envelope-card svg [fill^="rgba(255,"] {
+      fill: rgba(244, 225, 225, 0.14);
+    }
+    body.candlelight .env-flap-shape {
+      filter: brightness(0.76);
+    }
+    body.candlelight .wax-seal {
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), 0 0 14px rgba(226, 186, 120, 0.18);
+    }
+
+    /* Stationery Modal, Hints, Cassette & Ticket */
+    body.candlelight .stationery-sheet,
+    body.candlelight .ticket-card {
+      background: linear-gradient(180deg, #2B1C21 0%, #22161A 100%);
+      border-color: rgba(226, 186, 120, 0.42);
+      color: #F3E8DE;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+    }
+    body.candlelight .hint-front {
+      background-color: #342127;
+      border-color: rgba(226, 186, 120, 0.35);
+    }
+    body.candlelight .hint-back {
+      background-color: #41232C;
+      border-color: rgba(226, 186, 120, 0.48);
+    }
+    body.candlelight .ticket-divider {
+      border-top-color: rgba(226, 186, 120, 0.32);
+    }
+    body.candlelight #sideAStripWrap {
+      background-color: rgba(38, 24, 29, 0.88);
+      border-color: rgba(226, 186, 120, 0.34);
+    }
+    body.candlelight #spotifyPopup {
+      background-color: rgba(34, 22, 26, 0.96);
+      border-color: rgba(226, 186, 120, 0.42);
+    }
+
+    /* Inputs & Borders */
+    body.candlelight input,
+    body.candlelight textarea {
+      color: #F5EAE0;
+      background-color: rgba(24, 15, 18, 0.82);
+      border-color: rgba(226, 186, 120, 0.34);
+      color-scheme: dark;
+    }
+    body.candlelight input::placeholder,
+    body.candlelight textarea::placeholder {
+      color: rgba(204, 180, 172, 0.62);
+    }
+    body.candlelight input:focus,
+    body.candlelight textarea:focus {
+      border-color: #E2BA78;
+    }
+    body.candlelight .border-gold\/20,
+    body.candlelight .border-gold\/25,
+    body.candlelight .border-gold\/30,
+    body.candlelight .border-gold\/35,
+    body.candlelight .border-gold\/40,
+    body.candlelight .border-gold\/45 {
+      border-color: rgba(226, 186, 120, 0.32);
+    }
+    body.candlelight .border-wine\/15,
+    body.candlelight .border-wine\/20,
+    body.candlelight .border-wine\/25,
+    body.candlelight .border-wine\/30 {
+      border-color: rgba(240, 206, 199, 0.28);
+    }
+    body.candlelight #toastInner {
+      background-color: #2E1D22;
+      color: #FAF3EB;
+      border-color: rgba(226, 186, 120, 0.45);
+    }
+  </style>
 </head>
 <body class="antialiased selection:bg-wine/15 selection:text-wine">
 
@@ -50,13 +284,25 @@
     <div id="toastInner" class="px-5 py-3 rounded-full bg-ink text-parchment text-xs sm:text-sm font-medium shadow-xl border border-gold/30 flex items-center gap-2 whitespace-nowrap"></div>
   </div>
 
-  <!-- Floating Side A Spotify Pill (Top Left) -->
-  <div id="spotifyPillWrap" class="fixed top-4 left-4 z-50">
-    <button id="spotifyPillBtn" type="button" aria-label="Open Side A Spotify popup" class="flex items-center gap-2 bg-white/85 backdrop-blur-md border border-gold/35 shadow-lg shadow-wine/10 rounded-full px-3 py-2 text-wine hover:bg-white transition">
+  <!-- Top-Left Cluster: Side A Spotify Pill + Candlelight Theme Toggle -->
+  <div class="fixed top-4 left-4 z-50 flex items-center gap-1.5">
+    <button id="spotifyPillBtn" type="button" aria-label="Open Side A Spotify popup" class="flex items-center gap-1.5 bg-white/85 backdrop-blur-md border border-gold/35 shadow-lg shadow-wine/10 rounded-full px-3 py-2 text-wine hover:bg-white transition">
       <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor">
         <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.59 14.42c-.18.29-.56.39-.86.21-2.36-1.44-5.33-1.77-8.83-.97-.34.08-.67-.13-.75-.47-.08-.34.13-.67.47-.75 3.83-.88 7.11-.5 9.76 1.12.29.18.39.56.21.86zm1.22-2.72c-.23.37-.71.49-1.08.26-2.7-1.66-6.82-2.14-10.01-1.17-.42.13-.86-.11-.99-.53-.13-.42.11-.86.53-.99 3.65-1.11 8.19-.57 11.29 1.34.37.23.49.71.26 1.09zm.1-2.83C14.67 8.95 9.33 8.77 6.24 9.71c-.5.15-1.02-.13-1.17-.63-.15-.5.13-1.02.63-1.17 3.55-1.08 9.45-.87 13.18 1.35.45.27.59.84.33 1.29-.27.44-.85.59-1.3.32z"/>
       </svg>
       <span class="font-sans text-[11px] font-medium tracking-wide text-ink">Side A</span>
+    </button>
+
+    <button id="themeToggleBtn" type="button" aria-label="Switch to Candlelight theme" title="Candlelight evening theme" class="w-8 h-8 rounded-full flex items-center justify-center bg-white/85 backdrop-blur-md border border-gold/35 shadow-lg shadow-wine/10 text-wine hover:opacity-85 transition">
+      <!-- Moon icon (shown in Parchment mode) -->
+      <svg id="themeIconMoon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+      </svg>
+      <!-- Sun icon (shown in Candlelight mode) -->
+      <svg id="themeIconSun" class="w-3.5 h-3.5 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4"/>
+        <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
+      </svg>
     </button>
   </div>
 

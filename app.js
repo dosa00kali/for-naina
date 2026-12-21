@@ -1,5 +1,7 @@
 /* ============================================================================
-   For Naina / Meet — Main Application Logic (8 Letters + Side A Spotify Popup + Date Vibe)
+   For Naina / Meet — Main Application Logic
+   (8 Letters + Side A Spotify Popup + Candlelight Theme + Reaction Stamps
+    + Date Vibe + Secret Nickname + Saved Question)
    Sends replies via whichever channels are set in config.js:
    - ntfy.sh (instant phone notification + live reply.html feed)
    - Formspree (permanent email backup)
@@ -10,11 +12,11 @@
   const CFG = window.SITE_CONFIG || {};
   const audio = window.romanticAudio;
   const LOCAL_KEY = 'for_naina_local_replies';
+  const THEME_KEY = 'for_naina_theme';
 
   /* ------------------------------------------------------------------------
      0. EDIT YOUR SIDE A SPOTIFY TRACK(S) HERE
      Paste any normal Spotify Share link (track, playlist, or album).
-     In Spotify: Share -> Copy Link, then paste inside `spotifyUrl`.
      ------------------------------------------------------------------------ */
   const SIDE_A_SONGS = [
     {
@@ -31,6 +33,21 @@
     { key: 'soundtrack', label: 'Soundtrack', a: 'Old Bollywood', b: 'Soft indie' },
     { key: 'sky', label: 'Best hour', a: 'Golden sunset', b: 'Evening lights' },
     { key: 'bite', label: 'Craving', a: 'Sweet', b: 'Spicy' },
+  ];
+
+  const LETTER_STAMPS = [
+    {
+      label: 'Made me smile',
+      icon: `<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`,
+    },
+    {
+      label: 'Noted',
+      icon: `<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`,
+    },
+    {
+      label: 'Saving this',
+      icon: `<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-3.5L5 21V5z"/></svg>`,
+    },
   ];
 
   function escapeHTML(str) {
@@ -81,7 +98,53 @@
   }
 
   /* ------------------------------------------------------------------------
-     1. Toast Helper
+     1. Candlelight Evening Theme Toggle
+     ------------------------------------------------------------------------ */
+  function isCandlelight() {
+    return document.body.classList.contains('candlelight');
+  }
+
+  function applyTheme(mode, persist = false) {
+    const dark = mode === 'candlelight';
+    document.body.classList.toggle('candlelight', dark);
+
+    const moon = document.getElementById('themeIconMoon');
+    const sun = document.getElementById('themeIconSun');
+    const btn = document.getElementById('themeToggleBtn');
+    if (moon && sun && btn) {
+      moon.classList.toggle('hidden', dark);
+      sun.classList.toggle('hidden', !dark);
+      btn.setAttribute('aria-label', dark ? 'Switch to Parchment theme' : 'Switch to Candlelight theme');
+      btn.title = dark ? 'Parchment daylight theme' : 'Candlelight evening theme';
+    }
+
+    if (persist) {
+      try {
+        localStorage.setItem(THEME_KEY, dark ? 'candlelight' : 'parchment');
+      } catch (_) {
+        // Storage unavailable — ignore
+      }
+    }
+  }
+
+  function initTheme() {
+    let saved = null;
+    try {
+      saved = localStorage.getItem(THEME_KEY);
+    } catch (_) {
+      saved = null;
+    }
+    if (saved === 'candlelight' || saved === 'parchment') {
+      applyTheme(saved, false);
+      return;
+    }
+    // Gentle automatic evening switch (6 PM – 5 AM) if no preference saved
+    const hour = new Date().getHours();
+    applyTheme(hour >= 18 || hour < 5 ? 'candlelight' : 'parchment', false);
+  }
+
+  /* ------------------------------------------------------------------------
+     2. Toast Helper
      ------------------------------------------------------------------------ */
   let toastTimer = null;
   function showToast(msg, icon = '✨') {
@@ -98,7 +161,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     2. Delivery Channels (ntfy.sh + Formspree + optional Firebase)
+     3. Delivery Channels (ntfy.sh + Formspree + optional Firebase)
      ------------------------------------------------------------------------ */
   function saveLocalCopy(record) {
     try {
@@ -121,13 +184,18 @@
         `Dress Code: ${dress}`,
       ];
       if (p.vibeSummary) lines.push(`Date Vibe: ${p.vibeSummary}`);
+      if (p.secretNickname) lines.push(`Nickname For Her: ${p.secretNickname}`);
+      if (p.savedQuestion) lines.push(`Question Saved For Me: ${p.savedQuestion}`);
+      if (p.reactionsSummary) lines.push(`Letter Stamps: ${p.reactionsSummary}`);
       lines.push(`Song / Note: ${p.songRequest || '(none)'}`);
       return lines.join('\n');
     }
-    return [
+    const softLines = [
       "Choice: Let's talk more...",
       `Note: ${p.note || '(no optional note left)'}`,
-    ].join('\n');
+    ];
+    if (p.reactionsSummary) softLines.push(`Letter Stamps: ${p.reactionsSummary}`);
+    return softLines.join('\n');
   }
 
   async function sendViaNtfy(payload) {
@@ -216,7 +284,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     3. Ambient Floating Rose Petals & Celebratory Burst
+     4. Ambient Floating Rose Petals & Celebratory Burst
      ------------------------------------------------------------------------ */
   const ambCanvas = document.getElementById('ambientCanvas');
   const ambCtx = ambCanvas.getContext('2d');
@@ -244,6 +312,7 @@
   }
 
   function loopAmb() {
+    const dark = isCandlelight();
     ambCtx.clearRect(0, 0, ambCanvas.width, ambCanvas.height);
     petals.forEach(p => {
       p.x += p.vx + Math.sin(p.angle) * 0.25;
@@ -260,12 +329,16 @@
       ambCtx.translate(p.x, p.y);
       ambCtx.rotate(p.angle);
       if (p.type === 'gold') {
-        ambCtx.fillStyle = `rgba(197, 155, 95, ${p.alpha * 0.85})`;
+        ambCtx.fillStyle = dark
+          ? `rgba(232, 188, 112, ${Math.min(0.65, p.alpha * 1.15)})`
+          : `rgba(197, 155, 95, ${p.alpha * 0.85})`;
         ambCtx.beginPath();
         ambCtx.arc(0, 0, p.r * 0.6, 0, Math.PI * 2);
         ambCtx.fill();
       } else {
-        ambCtx.fillStyle = `rgba(194, 118, 126, ${p.alpha * 0.72})`;
+        ambCtx.fillStyle = dark
+          ? `rgba(208, 128, 134, ${p.alpha * 0.62})`
+          : `rgba(194, 118, 126, ${p.alpha * 0.72})`;
         ambCtx.beginPath();
         ambCtx.ellipse(0, 0, p.r * 1.4, p.r * 0.82, 0, 0, Math.PI * 2);
         ambCtx.fill();
@@ -297,7 +370,7 @@
         vx: Math.cos(a) * sp,
         vy: Math.sin(a) * sp - 2.5,
         r: Math.random() * 6 + 3,
-        color: i % 3 === 0 ? '#C59B5F' : i % 2 === 0 ? '#C2767E' : '#F4E1E1',
+        color: i % 3 === 0 ? '#E2BA78' : i % 2 === 0 ? '#C2767E' : '#F4E1E1',
         life: 1,
         rot: Math.random() * 6,
       });
@@ -329,7 +402,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     4. Side A Mini Spotify Popup & Cassette Strip
+     5. Side A Mini Spotify Popup & Cassette Strip
      ------------------------------------------------------------------------ */
   let activeSongIndex = 0;
   let isSpotifyMinimized = false;
@@ -488,7 +561,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     5. The Eight Letters Data
+     6. The Eight Letters Data (+ Candlelight Velvet Shades & Reaction Stamps)
      ------------------------------------------------------------------------ */
   const LETTERS = [
     {
@@ -496,6 +569,7 @@
       roman: 'I',
       label: 'Keeping you safe',
       bg: '#F3D6D9',
+      darkBg: '#4A2B33',
       doodle: `
         <svg class="w-11 h-11" viewBox="0 0 64 64" fill="none">
           <path d="M24 44s-12-7.8-12-16a6.8 6.8 0 0 1 12-4.4A6.8 6.8 0 0 1 36 28c0 8.2-12 16-12 16z" stroke="#6B1D2F" stroke-width="1.8" stroke-linejoin="round" fill="rgba(255,255,255,0.45)"/>
@@ -516,6 +590,7 @@
       roman: 'II',
       label: 'Shared earphones',
       bg: '#E5DCF2',
+      darkBg: '#3A2C47',
       doodle: `
         <svg class="w-11 h-11" viewBox="0 0 64 64" fill="none">
           <circle cx="20" cy="30" r="6" stroke="#6B1D2F" stroke-width="1.8" fill="rgba(255,255,255,0.45)"/>
@@ -543,6 +618,7 @@
       roman: 'III',
       label: 'The 90s little things',
       bg: '#DCE8DF',
+      darkBg: '#2A3B34',
       doodle: `
         <svg class="w-11 h-11" viewBox="0 0 64 64" fill="none">
           <rect x="17" y="27" width="24" height="20" rx="5" stroke="#6B1D2F" stroke-width="1.8" fill="rgba(255,255,255,0.5)"/>
@@ -564,6 +640,7 @@
       roman: 'IV',
       label: 'Every quiet promise',
       bg: '#F5E8C8',
+      darkBg: '#463826',
       doodle: `
         <svg class="w-11 h-11" viewBox="0 0 64 64" fill="none">
           <path d="M36 14a12 12 0 1 0 10 18 9.5 9.5 0 0 1-10-18z" stroke="#6B1D2F" stroke-width="1.7" fill="rgba(255,255,255,0.45)"/>
@@ -584,6 +661,7 @@
       roman: 'V',
       label: 'Your calm pause',
       bg: '#F8DFCF',
+      darkBg: '#4B3028',
       doodle: `
         <svg class="w-11 h-11" viewBox="0 0 64 64" fill="none">
           <path d="M32 50V30" stroke="#6B1D2F" stroke-width="1.8" stroke-linecap="round"/>
@@ -607,6 +685,7 @@
       roman: 'VI',
       label: 'Unplanned memories',
       bg: '#D7E8E6',
+      darkBg: '#263A3B',
       doodle: `
         <svg class="w-11 h-11" viewBox="0 0 64 64" fill="none">
           <rect x="13" y="21" width="38" height="27" rx="5" stroke="#6B1D2F" stroke-width="1.8" fill="rgba(255,255,255,0.5)"/>
@@ -629,6 +708,7 @@
       roman: 'VII',
       label: 'Hints about the place',
       bg: '#D8E5F0',
+      darkBg: '#2B3646',
       doodle: `
         <svg class="w-11 h-11" viewBox="0 0 64 64" fill="none">
           <circle cx="22" cy="28" r="6" stroke="#6B1D2F" stroke-width="1.8" fill="rgba(255,255,255,0.45)"/>
@@ -651,6 +731,7 @@
       roman: 'VIII',
       label: 'Open me last',
       bg: '#E8C6CC',
+      darkBg: '#502430',
       isFinal: true,
       doodle: `
         <svg class="w-11 h-11" viewBox="0 0 64 64" fill="none">
@@ -666,10 +747,60 @@
   ];
 
   const openedIds = new Set();
+  const letterReactions = {};
+  let shownStampHint = false;
   let currentLetterId = null;
 
+  function buildReactionsSummary() {
+    const parts = [];
+    LETTERS.forEach(l => {
+      const stamps = letterReactions[l.id];
+      if (stamps && stamps.length) {
+        parts.push(`Letter ${l.roman}: ${stamps.join(', ')}`);
+      }
+    });
+    return parts.join(' | ');
+  }
+
+  function updateModalStampButtons(letterId) {
+    const chosen = letterReactions[letterId] || [];
+    const status = document.getElementById('stampStatusText');
+    document.querySelectorAll('#letterStampsRow .stamp-btn').forEach(btn => {
+      const active = chosen.includes(btn.dataset.stamp);
+      btn.className = active
+        ? 'stamp-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-medium border border-wine bg-wine text-parchment shadow-sm'
+        : 'stamp-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-medium border border-gold/40 bg-parchment/60 text-inkLight hover:border-wine/50 hover:text-wine';
+    });
+    if (status) {
+      status.textContent = chosen.length
+        ? 'Quietly tucked in — sent along only with your final reply.'
+        : 'Tap any stamp — collected quietly for the end.';
+    }
+  }
+
+  window.__toggleLetterStamp = function (letterId, stampLabel, btnEl) {
+    if (!letterReactions[letterId]) letterReactions[letterId] = [];
+    const arr = letterReactions[letterId];
+    const idx = arr.indexOf(stampLabel);
+    if (idx === -1) {
+      arr.push(stampLabel);
+      if (!shownStampHint) {
+        shownStampHint = true;
+        showToast('Stamped quietly — bundled at the end.', '♡');
+      }
+    } else {
+      arr.splice(idx, 1);
+    }
+
+    if (btnEl) {
+      btnEl.classList.add('stamp-pop');
+      setTimeout(() => btnEl.classList.remove('stamp-pop'), 160);
+    }
+    updateModalStampButtons(letterId);
+  };
+
   /* ------------------------------------------------------------------------
-     6. Render Envelopes Grid & Progress Dots
+     7. Render Envelopes Grid & Progress Dots
      ------------------------------------------------------------------------ */
   function renderEnvelopes() {
     const grid = document.getElementById('envelopesGrid');
@@ -678,13 +809,14 @@
     grid.innerHTML = LETTERS.map(l => {
       const isOpened = openedIds.has(l.id);
       const isFinal = Boolean(l.isFinal);
+      const hasStamps = Boolean(letterReactions[l.id] && letterReactions[l.id].length);
       const ribbonText = isFinal
         ? (firstSevenRead ? 'Ready for you' : 'Save me for last')
-        : (isOpened ? 'Opened' : null);
+        : (isOpened ? (hasStamps ? 'Opened · ♡' : 'Opened') : null);
 
       return `
         <div class="envelope-card min-h-[224px] ${isFinal && firstSevenRead ? 'letter-06-ready' : ''}"
-             style="background-color: ${l.bg};"
+             style="--env-light: ${l.bg}; --env-dark: ${l.darkBg};"
              onclick="window.__openLetter(${l.id})"
              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.__openLetter(${l.id});}"
              role="button"
@@ -742,7 +874,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     7. Open Letter Modal with Multi-Stage 3D Fold Animation
+     8. Open Letter Modal with Multi-Stage 3D Fold Animation
      ------------------------------------------------------------------------ */
   window.__openLetter = function (id) {
     const letter = LETTERS.find(x => x.id === id);
@@ -755,7 +887,7 @@
     const sheet = document.getElementById('stationerySheet');
     const mount = document.getElementById('letterContentMount');
 
-    envIntro.style.backgroundColor = letter.bg;
+    envIntro.style.backgroundColor = isCandlelight() ? letter.darkBg : letter.bg;
     envIntro.classList.remove('flap-open', 'fade-away', 'hidden');
     sheet.classList.add('hidden');
     sheet.classList.remove('unfolded');
@@ -835,7 +967,22 @@
         <div class="font-serif text-lg sm:text-xl text-ink/90 leading-[1.82] space-y-4">
           ${letter.body}
         </div>
+        <div class="mt-7 pt-4 border-t border-dashed border-gold/35 text-center">
+          <p class="text-[10px] uppercase tracking-[0.2em] text-gold font-semibold mb-2.5">Leave a quiet stamp</p>
+          <div id="letterStampsRow" class="flex flex-wrap items-center justify-center gap-2">
+            ${LETTER_STAMPS.map(st => `
+              <button type="button"
+                      data-stamp="${escapeHTML(st.label)}"
+                      onclick="window.__toggleLetterStamp(${letter.id}, '${escapeHTML(st.label)}', this)"
+                      class="stamp-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-medium border border-gold/40 bg-parchment/60 text-inkLight hover:border-wine/50 hover:text-wine">
+                ${st.icon}<span>${escapeHTML(st.label)}</span>
+              </button>
+            `).join('')}
+          </div>
+          <p id="stampStatusText" class="text-[11px] italic font-serif text-inkLight/80 mt-2"></p>
+        </div>
       `;
+      updateModalStampButtons(letter.id);
     }
 
     modal.classList.remove('hidden');
@@ -871,7 +1018,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     8. Conditional Flow: "Yes, I'd love to" vs "Let's talk more..."
+     9. Conditional Flow: "Yes, I'd love to" vs "Let's talk more..."
      ------------------------------------------------------------------------ */
   let selectedDressCode = 'Classic Black & Wine';
   let selectedVibes = {};
@@ -919,7 +1066,12 @@
         btn.disabled = true;
         btn.textContent = 'Sending...';
         try {
-          await saveResponse({ choice: 'talk_more', note });
+          await saveResponse({
+            choice: 'talk_more',
+            note,
+            letterReactions: JSON.parse(JSON.stringify(letterReactions)),
+            reactionsSummary: buildReactionsSummary(),
+          });
           mount.innerHTML = `
             <div class="rounded-3xl bg-[#FFFDF9] border border-gold/35 shadow-xl p-9 sm:p-12 text-center">
               <p class="font-hand text-3xl text-wine mb-2">Message received quietly.</p>
@@ -1023,6 +1175,21 @@
               </div>
             </div>
 
+            <!-- Personal Touches: Secret Nickname + Saved Question -->
+            <div class="rounded-2xl bg-blush/35 border border-gold/35 p-4 sm:p-5 space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-ink mb-0.5">A nickname only you can call me</label>
+                <p class="text-[11px] text-inkLight mb-2">Optional — an inside joke, or save it for our first walk.</p>
+                <input id="nicknameInput" type="text" placeholder="Write one here — or leave it for when we meet" class="w-full rounded-xl border border-gold/35 bg-parchment/45 px-4 py-2.5 text-sm text-ink focus:outline-none focus:border-wine transition" />
+              </div>
+
+              <div class="pt-3 border-t border-dashed border-gold/35">
+                <label class="block text-xs font-semibold text-ink mb-0.5">One question to save for me</label>
+                <p class="text-[11px] text-inkLight mb-2">Optional — something you're secretly curious to ask me in person.</p>
+                <textarea id="questionInput" rows="2" placeholder="Anything you'd rather ask face-to-face..." class="w-full rounded-xl border border-gold/35 bg-parchment/45 px-4 py-2.5 text-sm text-ink focus:outline-none focus:border-wine transition"></textarea>
+              </div>
+            </div>
+
             <div>
               <label class="block text-xs font-semibold text-ink mb-1.5">One song you want on our shared earphones, or anything you want to tell me</label>
               <input id="songNoteInput" type="text" placeholder="Optional — a track, a mood, or a little note..." class="w-full rounded-xl border border-gold/35 bg-parchment/40 px-4 py-2.5 text-sm text-ink focus:outline-none focus:border-wine transition" />
@@ -1069,6 +1236,8 @@
         const date = document.getElementById('dateInput').value;
         const time = document.getElementById('timeInput').value;
         const customDressCode = document.getElementById('customDressInput').value.trim();
+        const secretNickname = document.getElementById('nicknameInput').value.trim();
+        const savedQuestion = document.getElementById('questionInput').value.trim();
         const songRequest = document.getElementById('songNoteInput').value.trim();
 
         if (!metroStation || !date || !time) {
@@ -1090,7 +1259,11 @@
           customDressCode,
           vibes: { ...selectedVibes },
           vibeSummary: vibeList.join(' · '),
+          secretNickname,
+          savedQuestion,
           songRequest,
+          letterReactions: JSON.parse(JSON.stringify(letterReactions)),
+          reactionsSummary: buildReactionsSummary(),
         };
 
         try {
@@ -1110,7 +1283,7 @@
   };
 
   /* ------------------------------------------------------------------------
-     9. Confirmation Keepsake Ticket + Downloadable PNG Canvas
+     10. Confirmation Keepsake Ticket + Dynamic Downloadable PNG Canvas
      ------------------------------------------------------------------------ */
   function renderKeepsakeTicket(p) {
     const mount = document.getElementById('responseMount');
@@ -1152,6 +1325,18 @@
               </div>
             </div>
           ` : ''}
+          ${p.secretNickname ? `
+            <div class="flex justify-between gap-4 border-b border-gold/20 pb-2.5">
+              <span class="text-[11px] uppercase tracking-wider text-inkLight">Also Known As</span>
+              <span class="text-sm font-hand text-xl text-wine text-right leading-none">${escapeHTML(p.secretNickname)}</span>
+            </div>
+          ` : ''}
+          ${p.savedQuestion ? `
+            <div class="flex flex-col gap-1 border-b border-gold/20 pb-3">
+              <span class="text-[11px] uppercase tracking-wider text-inkLight">Saved Question</span>
+              <span class="text-sm font-serif italic text-ink/90 leading-snug">“${escapeHTML(p.savedQuestion)}”</span>
+            </div>
+          ` : ''}
           <div class="flex justify-between gap-4 pb-1">
             <span class="text-[11px] uppercase tracking-wider text-inkLight">Destination</span>
             <span class="text-sm font-serif italic text-wine text-right">Secret Surprise ✨ (Trust me)</span>
@@ -1174,8 +1359,13 @@
     });
 
     document.getElementById('copyTicketBtn').addEventListener('click', () => {
-      const vibeLine = p.vibeSummary ? `\nDate Vibe: ${p.vibeSummary}` : '';
-      const text = `Our First Date Keepsake\nFor: Naina / Meet · From: Aryan / Masala Dosa\nMeeting Spot: ${p.metroStation}\nDate: ${formattedDate} at ${p.time}\nDress Code: ${dressDisplay}${vibeLine}\nDestination: Secret Surprise (Trust me)`;
+      const extraLines = [];
+      if (p.vibeSummary) extraLines.push(`Date Vibe: ${p.vibeSummary}`);
+      if (p.secretNickname) extraLines.push(`Also Known As: ${p.secretNickname}`);
+      if (p.savedQuestion) extraLines.push(`Saved Question: ${p.savedQuestion}`);
+      const extraBlock = extraLines.length ? `\n${extraLines.join('\n')}` : '';
+
+      const text = `Our First Date Keepsake\nFor: Naina / Meet · From: Aryan / Masala Dosa\nMeeting Spot: ${p.metroStation}\nDate: ${formattedDate} at ${p.time}\nDress Code: ${dressDisplay}${extraBlock}\nDestination: Secret Surprise (Trust me)`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(
           () => showToast('Keepsake details copied!', '📋'),
@@ -1197,8 +1387,8 @@
     showToast('Keepsake details copied!', '📋');
   }
 
-  function drawWrappedCentered(ctx, text, centerX, startY, maxWidth, lineHeight) {
-    const words = String(text).split(' ');
+  function wrapLines(ctx, text, maxWidth, maxLines = 3) {
+    const words = String(text).split(/\s+/);
     const lines = [];
     let current = '';
     for (const w of words) {
@@ -1206,36 +1396,70 @@
       if (ctx.measureText(test).width > maxWidth && current) {
         lines.push(current);
         current = w;
+        if (lines.length === maxLines - 1) break;
       } else {
         current = test;
       }
     }
-    if (current) lines.push(current);
-    lines.slice(0, 2).forEach((ln, i) => {
-      ctx.fillText(ln, centerX, startY + i * lineHeight);
-    });
+    if (current && lines.length < maxLines) lines.push(current);
+    return lines;
   }
 
   function exportKeepsakePNG(p, formattedDate, dressDisplay) {
     const c = document.getElementById('keepsakeExportCanvas');
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#FAF3EB';
+    const dark = isCandlelight();
+
+    const rows = [
+      { key: 'MEETING SPOT', val: p.metroStation, font: 'italic 36px Georgia, serif', lineH: 44, maxLines: 2 },
+      { key: 'DATE', val: formattedDate, font: 'italic 36px Georgia, serif', lineH: 44, maxLines: 1 },
+      { key: 'TIME', val: p.time, font: 'italic 36px Georgia, serif', lineH: 44, maxLines: 1 },
+      { key: 'DRESS CODE', val: dressDisplay, font: 'italic 34px Georgia, serif', lineH: 42, maxLines: 2 },
+    ];
+    if (p.vibeSummary) {
+      rows.push({ key: 'DATE VIBE', val: p.vibeSummary, font: 'italic 29px Georgia, serif', lineH: 38, maxLines: 2 });
+    }
+    if (p.secretNickname) {
+      rows.push({ key: 'ALSO KNOWN AS', val: p.secretNickname, font: 'italic 36px Georgia, serif', lineH: 44, maxLines: 2 });
+    }
+    if (p.savedQuestion) {
+      rows.push({ key: 'SAVED QUESTION', val: `“${p.savedQuestion}”`, font: 'italic 29px Georgia, serif', lineH: 39, maxLines: 3 });
+    }
+    rows.push({ key: 'DESTINATION', val: 'Secret Surprise (Trust me)', font: 'italic 36px Georgia, serif', lineH: 44, maxLines: 1 });
+
+    // Pre-measure lines to pick a clean dynamic canvas height
+    c.width = 1080;
+    const measured = rows.map(r => {
+      ctx.font = r.font;
+      const lines = wrapLines(ctx, r.val, 820, r.maxLines);
+      return { ...r, lines, blockH: 36 + lines.length * r.lineH + 54 };
+    });
+
+    const totalRowsH = measured.reduce((sum, r) => sum + r.blockH, 0);
+    c.height = Math.max(1350, 440 + totalRowsH + 130);
+
+    // Paint background respecting active theme
+    ctx.fillStyle = dark ? '#1E1317' : '#FAF3EB';
     ctx.fillRect(0, 0, c.width, c.height);
 
-    ctx.strokeStyle = '#C59B5F';
+    ctx.strokeStyle = dark ? '#E2BA78' : '#C59B5F';
     ctx.lineWidth = 5;
     ctx.strokeRect(56, 56, c.width - 112, c.height - 112);
 
-    ctx.fillStyle = '#6B1D2F';
+    ctx.strokeStyle = dark ? 'rgba(226,186,120,0.3)' : 'rgba(197,155,95,0.45)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(74, 74, c.width - 148, c.height - 148);
+
     ctx.textAlign = 'center';
+    ctx.fillStyle = dark ? '#F0CEC7' : '#6B1D2F';
     ctx.font = 'italic 68px Georgia, serif';
     ctx.fillText('Our First Date Keepsake', c.width / 2, 225);
 
-    ctx.fillStyle = '#5C4348';
+    ctx.fillStyle = dark ? '#CCB4AC' : '#5C4348';
     ctx.font = '32px Georgia, serif';
     ctx.fillText('For Naina / Meet  ·  From Aryan / Masala Dosa', c.width / 2, 295);
 
-    ctx.strokeStyle = 'rgba(107,29,47,0.22)';
+    ctx.strokeStyle = dark ? 'rgba(240,206,199,0.25)' : 'rgba(107,29,47,0.22)';
     ctx.setLineDash([12, 10]);
     ctx.beginPath();
     ctx.moveTo(140, 365);
@@ -1243,30 +1467,23 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
-    const rows = [
-      ['MEETING SPOT', p.metroStation],
-      ['DATE', formattedDate],
-      ['TIME', p.time],
-      ['DRESS CODE', dressDisplay],
-    ];
-    if (p.vibeSummary) {
-      rows.push(['DATE VIBE', p.vibeSummary]);
-    }
-    rows.push(['DESTINATION', 'Secret Surprise (Trust me)']);
+    let y = 455;
+    measured.forEach(r => {
+      ctx.fillStyle = dark ? '#E2BA78' : '#C59B5F';
+      ctx.font = '22px sans-serif';
+      ctx.fillText(r.key, c.width / 2, y);
 
-    const hasSix = rows.length === 6;
-    const startY = hasSix ? 442 : 495;
-    const step = hasSix ? 132 : 138;
-
-    rows.forEach(([k, v], i) => {
-      const y = startY + i * step;
-      ctx.fillStyle = '#C59B5F';
-      ctx.font = '23px sans-serif';
-      ctx.fillText(k, c.width / 2, y);
-      ctx.fillStyle = '#2E1F22';
-      ctx.font = k === 'DATE VIBE' ? 'italic 30px Georgia, serif' : 'italic 37px Georgia, serif';
-      drawWrappedCentered(ctx, String(v), c.width / 2, y + 48, 820, 40);
+      ctx.fillStyle = dark ? '#F5EAE0' : '#2E1F22';
+      ctx.font = r.font;
+      r.lines.forEach((ln, idx) => {
+        ctx.fillText(ln, c.width / 2, y + 48 + idx * r.lineH);
+      });
+      y += r.blockH;
     });
+
+    ctx.fillStyle = dark ? 'rgba(226,186,120,0.65)' : 'rgba(107,29,47,0.45)';
+    ctx.font = 'italic 24px Georgia, serif';
+    ctx.fillText('folded in ink · 2026', c.width / 2, c.height - 96);
 
     const a = document.createElement('a');
     a.download = 'our-first-date-keepsake.png';
@@ -1276,9 +1493,10 @@
   }
 
   /* ------------------------------------------------------------------------
-     10. Wire Up UI
+     11. Wire Up UI
      ------------------------------------------------------------------------ */
   document.addEventListener('DOMContentLoaded', () => {
+    initTheme();
     renderEnvelopes();
     renderSideAStrip();
     loopAmb();
@@ -1286,6 +1504,12 @@
     if ((CFG.CUSTOM_SONG_URL || '').trim()) {
       document.getElementById('customSongOption').classList.remove('hidden');
     }
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      const next = isCandlelight() ? 'parchment' : 'candlelight';
+      applyTheme(next, true);
+      showToast(next === 'candlelight' ? 'Candlelight mode on' : 'Parchment mode on', next === 'candlelight' ? '🕯️' : '☀️');
+    });
 
     document.getElementById('foldKeepBtn').addEventListener('click', closeLetterModal);
     document.getElementById('closeLetterIconBtn').addEventListener('click', closeLetterModal);
