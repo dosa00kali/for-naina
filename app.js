@@ -18,12 +18,24 @@
      0. EDIT YOUR SIDE A SPOTIFY TRACK(S) HERE
      Paste any normal Spotify Share link (track, playlist, or album).
      ------------------------------------------------------------------------ */
-  const SIDE_A_SONGS = [
+ const SIDE_A_SONGS = [
     {
-      title: 'A Song For You', // Optional: replace with the exact track title
-      artist: 'Side A · On Repeat', // Optional: replace with the artist name
-      note: 'Soft, honest, and impossible to skip.', // Optional: your one-line note
-      spotifyUrl: 'https://open.spotify.com/track/7uNnlVit5qDvfOje0pqICF?si=0e25ea3c94c4415d',
+      title: 'Tum ho',
+      artist: 'Mohit chauhan, Suzanne',
+      note: 'Soft, honest, and impossible to skip.',
+      spotifyUrl: 'https://open.spotify.com/track/7uNnlVit5qDvfOje0pqICF',
+    },
+    {
+      title: 'Tum se hi',
+      artist: 'Pritam, Mohit chauhan, Irshad kamil',
+      note: 'The one for walking back late in the evening.',
+      spotifyUrl: 'https://open.spotify.com/track/7eQl3Yqv35ioqUfveKHitE?si=c97be7093421443c',
+    },
+    {
+      title: 'Kabhi kabhi aditi',
+      artist: 'Rashid ali',
+      note: 'Just feels like you.',
+      spotifyUrl: 'https://open.spotify.com/track/3APdIdF8H0jsxSuGOqXedS?si=6dd6845d1910469e',
     },
   ];
 
