@@ -12,34 +12,16 @@
   const LOCAL_KEY = 'for_naina_local_replies';
 
   /* ------------------------------------------------------------------------
-     0. EDIT YOUR SIDE A SPOTIFY TRACKS HERE
+     0. EDIT YOUR SIDE A SPOTIFY TRACK(S) HERE
      Paste any normal Spotify Share link (track, playlist, or album).
      In Spotify: Share -> Copy Link, then paste inside `spotifyUrl`.
      ------------------------------------------------------------------------ */
   const SIDE_A_SONGS = [
     {
-      title: 'Ehsaan Tera',
-      artist: 'Mohammad Rafi',
-      note: 'Pure 90s-soul warmth for the quiet walks.',
-      spotifyUrl: '', // Paste Spotify link here
-    },
-    {
-      title: 'Tum Ho',
-      artist: 'Mohit Chauhan',
-      note: 'For the easy silences where nothing needs saying.',
-      spotifyUrl: '', // Paste Spotify link here
-    },
-    {
-      title: 'Chan Kithan',
-      artist: 'Ali Sethi',
-      note: 'A little late-evening magic on shared earphones.',
-      spotifyUrl: '', // Paste Spotify link here
-    },
-    {
-      title: 'Bikhra',
-      artist: 'Abdul Hannan & Rayaan Rauf',
-      note: 'Soft, honest, and impossible to skip.',
-      spotifyUrl: '', // Paste Spotify link here
+      title: 'A Song For You', // Optional: replace with the exact track title
+      artist: 'Side A · On Repeat', // Optional: replace with the artist name
+      note: 'Soft, honest, and impossible to skip.', // Optional: your one-line note
+      spotifyUrl: 'https://open.spotify.com/track/2EN5aTDtX8852Ih3ss8Rih',
     },
   ];
 
@@ -356,6 +338,11 @@
   function renderSideAStrip() {
     const grid = document.getElementById('sideAStripGrid');
     if (!grid) return;
+
+    grid.className = SIDE_A_SONGS.length === 1
+      ? 'grid grid-cols-1 max-w-md mx-auto gap-3'
+      : 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+
     grid.innerHTML = SIDE_A_SONGS.map((s, i) => {
       const isCurrent = spotifyLoadedOnce && i === activeSongIndex;
       return `
@@ -389,6 +376,12 @@
   function renderSpotifyTrackList() {
     const list = document.getElementById('spotifyTrackList');
     if (!list) return;
+    if (SIDE_A_SONGS.length <= 1) {
+      list.innerHTML = '';
+      list.classList.add('hidden');
+      return;
+    }
+    list.classList.remove('hidden');
     list.innerHTML = SIDE_A_SONGS.map((s, i) => {
       const active = i === activeSongIndex;
       return `
@@ -439,8 +432,9 @@
     activeSongIndex = index;
     spotifyLoadedOnce = true;
 
-    document.getElementById('spotifyTrackTitle').textContent = `${song.title} — ${song.artist}`;
-    document.getElementById('spotifyTrackNote').textContent = `"${song.note}"`;
+    document.getElementById('spotifyTrackTitle').textContent =
+      song.artist ? `${song.title} — ${song.artist}` : (song.title || 'Side A');
+    document.getElementById('spotifyTrackNote').textContent = song.note ? `"${song.note}"` : '';
 
     const parsed = parseSpotifyLink(song.spotifyUrl);
     const embedWrap = document.getElementById('spotifyEmbedWrap');
